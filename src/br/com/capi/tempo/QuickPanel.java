@@ -17,7 +17,8 @@ final class QuickPanel extends ScrollView {
     static final boolean EXERCISES=false;
     final MainActivity host;
     final Control data;
-    private final TextView time,points,breakdown,rule,hint,active,status;
+    private final TextView time,points,breakdown,rule,hint,active,status,rate,streak,streakLabel,goalText,hello;
+    private final ProgressBar goal;
     private final TextView[] groupText=new TextView[2];
     private final LinearLayout[] groupIcons=new LinearLayout[2];
     private final View[] steps=new View[Budget.RATIOS.length];
@@ -112,7 +113,7 @@ final class QuickPanel extends ScrollView {
             strip.addView(empty,p);
         }
     }
-    private void step(LinearLayout parent,String number,String title,String note){
+    void step(LinearLayout parent,String number,String title,String note){
         LinearLayout row=add(parent,box(true),12);
         row.addView(badge(number,LILAC,30),dp(30),dp(30));
         LinearLayout col=box(false);fill(row,col,12);
@@ -124,6 +125,7 @@ final class QuickPanel extends ScrollView {
         LinearLayout brand=add(body,box(true),0);
         TextView logo=text("Pisco",30,INK,true);logo.setLetterSpacing(-.05f);fill(brand,logo,2);
         brand.addView(action("Ajustes",PAPER,PURPLE,v->options()));
+        hello=add(body,text("",15,MUTED,false),0);
 
         LinearLayout card=add(body,box(false),14);
         surface(card,INK,28);card.setPadding(dp(20),dp(18),dp(18),dp(18));
@@ -158,16 +160,27 @@ final class QuickPanel extends ScrollView {
         half=new LinearLayout.LayoutParams(0,-1,1);half.leftMargin=dp(10);
         groups.addView(group(false),half);
 
-        LinearLayout levels=ladderStrip=add(body,box(true),10);surface(levels,0xfff1e2ff,18);
-        levels.setPadding(dp(14),dp(13),dp(14),dp(13));levels.setOnClickListener(v->levels());
-        LinearLayout ladder=box(false);fill(levels,ladder,0);
-        rule=add(ladder,text("",15,INK,true),0);
-        LinearLayout bars=add(ladder,box(true),8);
+        // Jornada: nível, sequência de dias e meta de hoje em um cartão só.
+        LinearLayout trail=ladderStrip=add(body,box(false),10);surface(trail,0xfff1e2ff,20);
+        trail.setPadding(dp(14),dp(14),dp(14),dp(15));trail.setOnClickListener(v->journey());
+        LinearLayout head=add(trail,box(true),0);
+        LinearLayout ladder=box(false);fill(head,ladder,0);
+        rule=add(ladder,text("",16,INK,true),0);
+        rate=add(ladder,text("",13,MUTED,false),3);
+        LinearLayout bars=add(ladder,box(true),9);
         for(int i=0;i<steps.length;i++){
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(28),dp(6));p.rightMargin=dp(5);
             bars.addView(steps[i]=new View(a),p);
         }
-        levels.addView(text("›",24,PURPLE,false));
+        LinearLayout run=box(false);run.setBackground(shape(PAPER,14));run.setPadding(dp(14),dp(8),dp(14),dp(9));
+        streak=add(run,text("0",26,INK,true),0);streak.setGravity(Gravity.CENTER);
+        streakLabel=add(run,text("",11,MUTED,true),1);streakLabel.setGravity(Gravity.CENTER);
+        head.addView(run,new LinearLayout.LayoutParams(-2,-2));
+        goalText=add(trail,text("",13,INK,true),13);
+        goal=new ProgressBar(a,null,android.R.attr.progressBarStyleHorizontal);goal.setMax(1000);
+        goal.setProgressTintList(android.content.res.ColorStateList.valueOf(PURPLE));
+        goal.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x33694096));
+        add(trail,goal,5);
 
         start=add(body,action("",LIME,INK,v->{
             if(!data.hasApps())autoSetup();
@@ -206,7 +219,12 @@ final class QuickPanel extends ScrollView {
             points.setText("+"+n+(n==1?" ponto":" pontos"));
             meter.setProgress((int)(1000*b.left()/Math.max(1,b.base+b.bonus)));
             breakdown.setText("Início "+duration(b.base)+"  •  Uso "+duration(b.used()));
-            rule.setText("Nível "+b.level()+"  •  10 min rendem "+b.rate()/10+" pontos");
+            rule.setText("Nível "+b.level()+"  •  "+Journal.LEVELS[b.level()-1]);
+            rate.setText("10 min rendem "+b.rate()/10+" pontos");
+            long read=b.learned();int days=b.journal.streak(b.day,read);
+            streak.setText(String.valueOf(days));streakLabel.setText(days==1?"dia seguido":"dias seguidos");
+            goalText.setText(read>=Journal.GOAL?"Meta de hoje batida  ✓":"Meta de hoje  •  "+read/Budget.MIN+" de "+Journal.GOAL/Budget.MIN+" min");
+            goal.setProgress((int)Math.min(1000,1000*read/Journal.GOAL));
             for(int i=0;i<steps.length;i++)steps[i].setBackground(shape(i<b.level()?PURPLE:0x33694096,3));
             hint.setText(b.progress==0?"1 ponto libera 1 minuto nos apps que gastam saldo.":"Mais "+duration(b.untilPoint())+" para ganhar 1 minuto.");
             boolean any=data.hasApps(),on=b.enabled,lost=any&&!on&&data.wanted&&!ready;
@@ -225,6 +243,8 @@ final class QuickPanel extends ScrollView {
     }
     void update(){
         lastDay=-1;refreshBalance();
+        String who=data.profileName;
+        hello.setText(who.isEmpty()?"":"Oi, "+who);hello.setVisibility(who.isEmpty()?GONE:VISIBLE);
         Set<String> earning,spending;
         synchronized(data){earning=new LinkedHashSet<>(data.b.earning);spending=new LinkedHashSet<>(data.b.selected);}
         icons(groupIcons[0],earning);icons(groupIcons[1],spending);
@@ -413,9 +433,107 @@ final class QuickPanel extends ScrollView {
         row.setOnClickListener(v->{if(sw.isEnabled())sw.toggle();});
         return sw;
     }
+    EditText nameField(String value){
+        EditText name=new EditText(host);name.setSingleLine(true);name.setHint("Seu nome");name.setText(value);
+        name.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PERSON_NAME|InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        name.setFilters(new InputFilter[]{new InputFilter.LengthFilter(24)});
+        name.setTextSize(18);name.setTextColor(INK);name.setBackground(shape(0xfff7ecd7,14));
+        name.setPadding(dp(14),dp(13),dp(14),dp(13));return name;
+    }
+    private void section(LinearLayout rows,String title){add(rows,text(title,19,INK,true),24);}
+    private void journey(){
+        Page page=new Page(this,"Jornada");
+        LinearLayout rows=page.rows;
+        synchronized(data){
+            Budget b=data.b;Journal j=b.journal;
+            long read=b.learned();int run=j.streak(b.day,read),level=b.level();
+            boolean met=read>=Journal.GOAL;
+            LinearLayout hero=add(rows,box(false),8);hero.setBackground(shape(INK,26));hero.setPadding(dp(20),dp(16),dp(16),dp(18));
+            LinearLayout top=add(hero,box(true),0);
+            TextView big=text(String.valueOf(run),58,CREAM,true);big.setLetterSpacing(-.04f);top.addView(big);
+            LinearLayout col=box(false);fill(top,col,14);
+            add(col,text(run==1?"dia seguido":"dias seguidos",17,LILAC,true),0);
+            add(col,text(met?"Meta de hoje batida.":run>0?"Leia "+duration(Journal.GOAL-read)+" hoje para manter.":"Leia 10 min hoje para começar.",13,CREAM,false),3);
+            Eyes face=new Eyes(host);face.mood(met?Eyes.HAPPY:Eyes.AWAKE);top.addView(face,dp(76),dp(66));
+            LinearLayout stats=add(hero,box(true),14);
+            int best=j.best(b.day,read);
+            stat(stats,"Melhor sequência",best+(best==1?" dia":" dias"),0);
+            stat(stats,"Dias com meta",String.valueOf(j.goalDays(read)),8);
+            stat(stats,"Total",duration(j.totalRead(read)/Budget.MIN*Budget.MIN),8);
+
+            section(rows,"Últimos 7 dias");
+            LinearLayout chart=card(rows,PAPER,10);
+            LinearLayout cols=add(chart,box(true),0);cols.setGravity(Gravity.BOTTOM);
+            long[] week=j.week(b.day,read);
+            String[] letters={"S","T","Q","Q","S","S","D"};
+            for(int i=0;i<7;i++){
+                LinearLayout day=box(false);day.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
+                long min=week[i]/Budget.MIN;
+                TextView amount=text(min>0?String.valueOf(min):"",11,MUTED,true);amount.setGravity(Gravity.CENTER);
+                day.addView(amount,new LinearLayout.LayoutParams(-1,-2));
+                View bar=new View(host);bar.setBackground(shape(week[i]>=Journal.GOAL?0xff9fcc00:i==6?PURPLE:0xffd9c2f2,6));
+                int tall=(int)Math.max(4,76*Math.min(week[i],2*Journal.GOAL)/(2*Journal.GOAL));
+                LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(22),dp(tall));bp.topMargin=dp(3);day.addView(bar,bp);
+                int weekday=java.time.LocalDate.ofEpochDay(b.day-6+i).getDayOfWeek().getValue();
+                TextView letter=text(letters[weekday-1],12,i==6?INK:MUTED,i==6);letter.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(5);day.addView(letter,lp);
+                cols.addView(day,new LinearLayout.LayoutParams(0,dp(116),1));
+            }
+            add(chart,text("Minutos por dia nos apps que rendem pontos. A barra fica verde quando a meta de 10 min é batida.",13,MUTED,false),10);
+
+            section(rows,"Níveis");
+            LinearLayout plan=card(rows,PAPER,10);
+            int next=b.mode==0&&b.start>0&&level<Budget.RATIOS.length?7-(int)((b.day-b.start)%7):-1;
+            for(int i=1;i<=Budget.RATIOS.length;i++){
+                LinearLayout row=add(plan,box(true),i==1?0:12);
+                row.addView(badge(i<level?"✓":String.valueOf(i),i<=level?LIME:0xfff0e2c6,34),dp(34),dp(34));
+                LinearLayout names=box(false);fill(row,names,12);
+                add(names,text(Journal.LEVELS[i-1],16,i<=level?INK:MUTED,true),0);
+                add(names,text("10 min rendem "+Budget.RATIOS[i-1]/10+" min",13,MUTED,false),2);
+                String state=i==level?"Agora":i==level+1&&next>0?"em "+next+(next==1?" dia":" dias"):"";
+                if(!state.isEmpty())row.addView(text(state,13,PURPLE,true));
+            }
+            add(plan,text(b.mode!=0?"Nível fixado por você. O plano automático continua contando as semanas."
+                :b.start>0?"O plano sobe um nível a cada 7 dias. Com o hábito formado, você precisa de menos recompensa."
+                :"O plano começa quando você ativa o primeiro app que rende pontos.",13,MUTED,false),14);
+            add(plan,action("Ajustar nível",LILAC,INK,v->{page.dlg.dismiss();levels();}),12);
+
+            section(rows,"Conquistas");
+            boolean[] earned=j.badges(b.day,read,b.bonus/Budget.MIN,Math.min(Budget.RATIOS.length,b.week()));
+            LinearLayout line=null;
+            for(int i=0;i<earned.length;i++){
+                if(i%2==0){line=add(rows,box(true),10);line.setBaselineAligned(false);}
+                LinearLayout cell=box(false);cell.setBackground(shape(earned[i]?PAPER:0xfffbf0da,18));
+                cell.setPadding(dp(13),dp(13),dp(12),dp(14));
+                TextView mark=badge(Journal.BADGES[i][0],earned[i]?LIME:0xfff0e2c6,40);
+                if(!earned[i])mark.setTextColor(0xffa89a86);
+                cell.addView(mark,dp(40),dp(40));
+                add(cell,text(Journal.BADGES[i][1],15,earned[i]?INK:MUTED,true),9);
+                add(cell,text(earned[i]?"Conquistado":Journal.BADGES[i][2],12,earned[i]?0xff4f6b00:MUTED,earned[i]),3);
+                LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,-1,1);if(i%2==1)cp.leftMargin=dp(10);
+                line.addView(cell,cp);
+            }
+        }
+        add(rows,text("A sequência conta os dias com pelo menos 10 min nos apps que rendem pontos. O histórico fica só neste aparelho.",13,MUTED,false),18);
+        page.dlg.show();
+    }
     private void options(){
         Page page=new Page(this,"Ajustes");
-        LinearLayout base=card(page.rows,PAPER,8);
+        LinearLayout me=card(page.rows,PAPER,8);
+        add(me,text("Perfil",17,INK,true),0);
+        EditText name=add(me,nameField(data.profileName),10);
+        final String[] account={data.profileAccount};
+        TextView linked=add(me,text("",13,MUTED,false),9);
+        Button google=add(me,action("",LILAC,INK,null),10);
+        Runnable show=()->{
+            linked.setText(account[0].isEmpty()?"Sem conta vinculada. O perfil fica só neste aparelho.":"Conta: "+account[0]+". Usada só para identificar o perfil neste aparelho.");
+            google.setText(account[0].isEmpty()?"Usar minha conta do Google":"Trocar de conta");
+        };
+        show.run();
+        google.setOnClickListener(v->host.pickAccount(email->{
+            account[0]=email;if(name.getText().toString().trim().isEmpty())name.setText(Control.nameFrom(email));show.run();
+        }));
+        LinearLayout base=card(page.rows,PAPER,10);
         add(base,text("Minutos iniciais por dia",17,INK,true),0);
         add(base,text("Saldo que você recebe todo dia antes de ganhar pontos.",13,MUTED,false),3);
         LinearLayout stepper=add(base,box(true),12);
@@ -451,6 +569,7 @@ final class QuickPanel extends ScrollView {
             int m;try{m=Integer.parseInt(minutes.getText().toString());}catch(Exception e){m=-1;}
             if(m<0||m>1440){minutes.setError("Escolha de 0 a 1440 minutos");return;}
             data.options(m,pet.isChecked(),voice.isChecked());
+            data.profile(name.getText().toString(),account[0]);
             page.dlg.dismiss();update();
         });
         page.dlg.show();

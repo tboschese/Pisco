@@ -20,6 +20,8 @@ O caminho comum das classes é `src/br/com/capi/tempo/`.
 | Componente | Contrato e dependências |
 |---|---|
 | `Budget.java` | Regras de saldo em Java puro, sem relógio ou API do Android. Recebe a data e os intervalos como argumentos |
+| `Journal.java` | Histórico em Java puro: meta diária, sequência, totais, semana e conquistas. `Budget.rollover` arquiva o dia antes de zerar |
+| `Onboarding.java` | Apresentação do primeiro uso em três passos. Termina em `QuickPanel.autoSetup` |
 | `UsageTracker.java` | Ordenação, estado de tela e atividade, corte temporal e distribuição de intervalos |
 | `Control.java` | Objeto único no processo. Sincroniza a contabilidade, controla a configuração e salva em `SharedPreferences` |
 | `FocusService.java` | Observa o primeiro plano, publica a notificação e controla a janela de pausa |
@@ -92,10 +94,15 @@ A pausa usa `TYPE_APPLICATION_OVERLAY`. A partir do Android 11 a janela cobre ta
 |---|---|
 | Preferências `control` | `day`, `exchangeBase`, `bonus`, `appBonus`, `progress100`, `excess`, `planStart`, `levelMode` |
 | Mesmas preferências | Grupos `selected` e `earning`, identificadores `credited`, nomes `names` e totais por pacote `usage` e `reading` |
-| Preferências de interface | `pet`, `voice`, `left`, `y`, `notificationAsked` e `wanted` |
+| Preferências de interface | `pet`, `voice`, `left`, `y`, `notificationAsked`, `wanted` e `onboarded` |
+| Perfil e histórico | `profileName`, `profileAccount` e `journal`, um texto `v1` com totais, sequência em curso e até 35 dias |
 | WebView | `localStorage` na chave `capi-v1` e IndexedDB `capi-livros` |
 
 `Control` salva nas mudanças de estado, nos créditos e aproximadamente a cada 5 s enquanto há um app monitorado. Um encerramento abrupto pode perder uma fração recente. A primeira leitura sem `exchangeBase` aplica a nova base de 15 min. A seleção de gasto prevalece se dados antigos trouxerem grupos sobrepostos. Uma variante com outro pacote possui armazenamento independente.
+
+### Perfil e conta
+
+`MainActivity.pickAccount` abre `AccountManager.newChooseAccountIntent` restrito a `com.google`. O sistema devolve só o endereço escolhido. Não há token, senha, permissão de contas nem acesso à internet, e o endereço não prova identidade. Um login autenticado exigiria um cliente OAuth do Google ligado ao pacote e ao certificado, a permissão de internet e uma decisão de produto sobre o que sincronizar.
 
 ## 6. Leitura interna e exercícios
 

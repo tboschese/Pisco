@@ -15,6 +15,9 @@
 | Pausa | Tela cheia escura com os olhos sonolentos e ações em folha creme | Diferenciar a pausa do app coberto e manter o creme onde a pessoa age |
 | Ilustrações | Cinco cenas do mascote geradas por modelo de imagem em 27/12/2026 e revisadas à mão | Dar acabamento ao primeiro uso, à configuração e à pausa. Os originais e o briefing ficam em `docs/arte/` para refazer no mesmo estilo |
 | Meu dia, Níveis e Ajustes | Páginas em tela cheia no lugar dos diálogos do sistema | Manter a mesma linguagem visual e mostrar o uso por app com ícone e barra |
+| Primeiro uso | Apresentação de três passos antes da seleção de apps | Explicar a troca e escolher o ritmo antes de pedir acessos |
+| Jornada | Meta de 10 min, sequência, níveis com nome e conquistas, sem mexer na regra do saldo | Dar motivo para voltar todo dia. A meta coincide com a medida do piloto, dias com 10 min de leitura |
+| Conta | Seletor de contas do Android, só o endereço | Dar identidade ao perfil sem internet, servidor ou biblioteca do Google. Não é autenticação |
 | Ambiente | Fontes 0.4.0 e pacote Dev separado | A chave de assinatura usada anteriormente não acompanha o arquivo de fontes |
 
 ## Identidade em uso

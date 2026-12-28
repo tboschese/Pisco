@@ -23,6 +23,8 @@ Uma pessoa escolhe Kindle e um leitor de PDF para ganhar pontos. Escolhe Instagr
 | Progressão | Reduzir a recompensa gradualmente ao longo das semanas | Definido pelo usuário |
 | Níveis seguintes | Liberar 25, 20 e 15 minutos. Permitir fixar um nível | Padrões implementados para validar |
 | Motivação | Olhos do Pisco na lateral, com consulta por toque e fala opcional | Implementado, validar no aparelho |
+| Jornada | Meta diária de 10 min, sequência de dias, níveis com nome e oito conquistas | Implementado, validar no piloto |
+| Perfil | Nome e, se a pessoa quiser, o endereço de uma conta Google do aparelho. Sem autenticação nem sincronização | Implementado. Login real em aberto |
 | Livros internos | Forma adicional de ganhar tempo | Implementada, validação física pendente |
 | Exercícios | Forma adicional de ganhar tempo | Fora da interface desde 27/12/2026, por decisão do usuário. Regras e testes preservados |
 
@@ -30,7 +32,9 @@ A medição externa usa o tempo do app em primeiro plano com tela interativa e d
 
 ## 3. Experiência principal
 
-**Configurar.** No primeiro uso, a tela inicial explica a troca em três passos e oferece **Encontrar meus apps**. O Pisco lê a lista de apps instalados e propõe os dois grupos já marcados. Leitores conhecidos, como Kindle, Play Livros, Kobo e leitores de PDF, entram em **Rendem pontos**. Redes sociais, vídeos, streaming e jogos entram em **Gastam saldo**. Mensagens, telefone, chamadas de vídeo, fotos e música nunca são sugeridos. A pessoa desmarca o que quiser e confirma. Nada é salvo antes disso. Um leitor ausente tem atalho para a loja. Depois, cada grupo continua editável pela busca completa.
+**Conhecer.** No primeiro uso, uma apresentação de três passos pede o nome, mostra a troca de 10 min de leitura por 30 min de saldo e deixa escolher os minutos iniciais entre 10, 15, 20 e 30. A pessoa pode pular. O botão final leva à seleção de apps.
+
+**Configurar.** A tela inicial também explica a troca em três passos e oferece **Encontrar meus apps**. O Pisco lê a lista de apps instalados e propõe os dois grupos já marcados. Leitores conhecidos, como Kindle, Play Livros, Kobo e leitores de PDF, entram em **Rendem pontos**. Redes sociais, vídeos, streaming e jogos entram em **Gastam saldo**. Mensagens, telefone, chamadas de vídeo, fotos e música nunca são sugeridos. A pessoa desmarca o que quiser e confirma. Nada é salvo antes disso. Um leitor ausente tem atalho para a loja. Depois, cada grupo continua editável pela busca completa.
 
 **Ativar.** Uma tela guiada apresenta um acesso por vez: dados de uso, sobreposição e, a partir do Android 13, a notificação opcional. Cada passo diz para que serve, o que o Pisco não faz e o que tocar na tela do Android. O estado de cada acesso é lido do sistema. Ao conceder, o Pisco tenta voltar sozinho para o passo seguinte. Se a pessoa voltar sem conceder, o passo avisa que ainda falta ativar. Com os dois acessos obrigatórios, a pessoa confirma **Iniciar controle**. Se desistir ou pausar, a contagem deve ficar parada. A notificação oferece acesso rápido para pausar.
 
@@ -54,6 +58,14 @@ A medição externa usa o tempo do app em primeiro plano com tela interativa e d
 O dia 1 é a data local da primeira ativação com um app de ganho. A contagem segue dias de calendário. Fixar um nível preserva os ganhos anteriores. Voltar ao modo automático aplica a semana corrente. O plano permanece no quarto nível depois de alcançá-lo.
 
 Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações diárias. Os apps escolhidos, ajustes e o plano permanecem. Um app só pode pertencer a um grupo por vez. Editar a lista não restitui minutos gastos.
+
+### Jornada
+
+- **Meta diária.** 10 minutos no dia em apps que rendem pontos. Não muda o saldo nem a taxa.
+- **Sequência.** Conta os dias seguidos com a meta. Antes de bater a meta de hoje, a sequência até ontem continua valendo até a meia-noite. Um dia sem a meta zera.
+- **Níveis.** Os quatro níveis ganham nome: Piscadela, Olho aberto, Olho vivo e Olhar de mestre. A tabela de recompensa e os períodos de sete dias não mudam.
+- **Conquistas.** Primeiro ponto, meta do dia, 3 e 7 dias seguidos, 1 e 5 horas no total, e níveis 2 e 4 do plano automático. Fixar um nível à mão não libera conquista de nível.
+- **Histórico.** Os últimos 35 dias com uso ficam guardados no aparelho. Os totais não se perdem quando dias antigos saem.
 
 ### Atividades opcionais
 
@@ -80,6 +92,8 @@ Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações 
 | R13 | Tocar em Encontrar meus apps com um leitor, uma rede social e um mensageiro instalados | Leitor marcado em Rendem pontos, rede social em Gastam saldo e mensageiro fora da lista. Nada é salvo até confirmar |
 | R14 | Revogar o acesso ao uso com o controle ativo | A contagem para. A tela inicial indica o acesso que falta. Ao conceder de novo, o controle volta sem refazer a seleção |
 | R15 | Encerrar o processo com o controle ativo e reabrir o Pisco | O controle volta sozinho. Depois de uma pausa pedida pela pessoa, continua pausado |
+| R16 | Ler 10 min hoje depois de dois dias seguidos com a meta | Sequência passa de 2 para 3 e a conquista de três seguidos abre. O saldo segue a regra do nível |
+| R17 | Abrir o Pisco com dados limpos | A apresentação aparece uma vez. Pular ou concluir não a mostra de novo. Voltar no primeiro passo sai do app sem pular |
 
 Os critérios descrevem o comportamento esperado. O registro do que foi efetivamente testado está em `docs/VALIDACAO.md`.
 
@@ -98,4 +112,4 @@ Essas medições são propostas para um piloto. A versão atual não envia telem
 
 ## 7. Limites desta versão
 
-Ficam fora da entrega atual a biblioteca sincronizada do Kindle, a comprovação de leitura externa, o bloqueio inviolável, a sincronização em nuvem, o histórico semanal consolidado, a integração automática com plataformas de saúde e a versão para iOS. A prioridade é concluir a validação da instalação e da medição no Samsung.
+Ficam fora da entrega atual o login autenticado com Google, a biblioteca sincronizada do Kindle, a comprovação de leitura externa, o bloqueio inviolável, a sincronização em nuvem, o histórico semanal consolidado, a integração automática com plataformas de saúde e a versão para iOS. A prioridade é concluir a validação da instalação e da medição no Samsung.
