@@ -14,7 +14,15 @@ final class Readers {
         add("org.readera","ReadEra","Livros, EPUB e PDF");
         add("com.flyersoft.moonreader","Moon+ Reader","Livros e EPUB");
         add("com.scribd.app.reader0","Everand","Livros digitais");
+        add("com.audible.application","Audible","Audiolivros");
+        add("com.storytel","Storytel","Audiolivros e livros");
+        add("com.overdrive.mobile.android.libby","Libby","Livros e audiolivros");
+        add("com.blinkslabs.blinkist.android","Blinkist","Resumos em texto e áudio");
     }
+    /** Apps de escuta. Com áudio tocando dispensam o toque e seguem rendendo com a tela apagada. */
+    private static final Set<String> listening=new HashSet<>(Arrays.asList(
+        "com.audible.application","com.storytel","com.overdrive.mobile.android.libby","com.blinkslabs.blinkist.android"));
+    static boolean audio(String app){return listening.contains(app);}
     /**
      * Trecho do nome da tela de leitura de cada leitor, como o Android informa nos dados de uso.
      * Biblioteca, loja e ajustes usam outras telas. Leitor fora desta lista pontua em qualquer tela.

@@ -104,6 +104,20 @@ public final class UsageTrackerTest {
         a.touch(100000+g+60000,true);
         UsageTracker.post(b,t.finish(100000+g+90000),0,0,a);
         assert b.learned()==g+30000&&b.hold("reader","R","",100000+g+90000,a)==Budget.COUNTING:"volta com o toque";
+        // Audiolivro: com áudio tocando não precisa de toque. Sem áudio, vale a regra do toque. Música não dispensa o toque nos outros apps.
+        final String AUDIBLE="com.audible.application";
+        assert Readers.audio(AUDIBLE)&&!Readers.audio(KINDLE)&&Readers.picks.containsKey(AUDIBLE)&&Catalog.kind(AUDIBLE,Catalog.VIDEO)==Catalog.EARN;
+        Budget ear=new Budget();ear.enabled=true;ear.earning.add(AUDIBLE);ear.earning.add("reader");
+        Attention s=new Attention();s.touch(500000,true);s.sound(true);
+        UsageTracker u=new UsageTracker();u.reset(500000);u.consume(500000,RESUME,AUDIBLE,"P");
+        UsageTracker.post(ear,u.finish(500000+3*g),0,0,s);
+        assert ear.reading.get(AUDIBLE)==3*g&&ear.hold(AUDIBLE,"P","",500000+3*g,s)==Budget.COUNTING:"áudio tocando";
+        s.sound(false);
+        UsageTracker.post(ear,u.finish(500000+4*g),0,0,s);
+        assert ear.reading.get(AUDIBLE)==3*g&&ear.hold(AUDIBLE,"P","",500000+4*g,s)==Budget.SILENT:"áudio parado";
+        s.sound(true);u.consume(500000+4*g,PAUSE,AUDIBLE,"P");u.consume(500000+4*g,RESUME,"reader","R");
+        UsageTracker.post(ear,u.finish(500000+5*g),0,0,s);
+        assert !ear.reading.containsKey("reader")&&ear.hold("reader","R","",500000+5*g,s)==Budget.IDLE:"música não dispensa o toque";
         // App de gasto não depende de toque.
         b.selected.add("video");b.setBase(Budget.MIN*600);
         t.consume(100000+g+90000,PAUSE,"reader","R");t.consume(100000+g+90000,RESUME,"video","V");

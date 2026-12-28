@@ -1,6 +1,8 @@
 # Pisco para Android · 0.4.0
 
-Escolha onde ganhar pontos e onde gastá-los. Todo dia começa com 15 minutos livres para dividir entre os apps de gasto. Cada ponto ganho acrescenta um minuto. No nível 1, dez minutos no Kindle acrescentam 20 minutos. Se ainda não houve gasto, o saldo chega a 35 minutos. A leitura pontua com o leitor sozinho na tela e pelo menos um toque a cada 2 minutos. Biblioteca e loja dos leitores conhecidos não pontuam.
+Escolha onde ganhar pontos e onde gastá-los. Todo dia começa com 15 minutos livres para dividir entre os apps de gasto. Cada ponto ganho acrescenta um minuto, e os pontos entram em pacotes: fechou 10 minutos de leitura, o pacote é liberado de uma vez. No nível 1, dez minutos no Kindle acrescentam 20 minutos. Se ainda não houve gasto, o saldo chega a 35 minutos. A leitura pontua com o leitor sozinho na tela e pelo menos um toque a cada 2 minutos. Biblioteca e loja dos leitores conhecidos não pontuam. Em apps de audiolivro, como o Audible, vale o áudio tocando, mesmo com a tela apagada.
+
+O cartão principal da tela inicial mostra a leitura de hoje. Deslize para o lado para ver o uso dos apps de gasto e o saldo. Toque nele para abrir **Meu dia**, que compara leitura e distração nos últimos 7 dias.
 
 ## Como começar
 
@@ -12,18 +14,22 @@ Escolha onde ganhar pontos e onde gastá-los. Todo dia começa com 15 minutos li
 5. Leia no aplicativo escolhido. Não é preciso enviar arquivos, conectar sua conta ou responder a perguntas para receber pontos pelo uso de outro app. O Pisco mede o tempo em primeiro plano com a tela ligada e desbloqueada. Esse tempo inclui menus e páginas paradas. Ele não verifica sua atenção, o conteúdo ou a compreensão. Escolher o navegador também contará o tempo em outros sites.
 6. Toque no saldo ou em **Meu dia** para ver como o tempo foi distribuído. Quando o saldo acaba, uma tela de pausa oferece um atalho para um app que rende pontos. O saldo é o mesmo para todos os apps de gasto. Os demais continuam disponíveis.
 
-## Níveis de recompensa
+## Níveis do Pisco
 
-| Nível | Tempo para ganhar 1 ponto | Pontos em 10 min | Saldo com os 15 min iniciais e sem gastos |
+O nível do Pisco sobe com a leitura acumulada, em pacotes de 10 minutos, e vai de 1 a 12. Cada nível libera um card colecionável, e alguns liberam cores para os olhos do Pisco. Quando o nível sobe, o card novo aparece virado na tela inicial. Toque nele para revelar. Toque no cartão do nível na tela inicial para abrir a **Jornada**, ver a coleção e trocar a cor. O nível não muda a recompensa.
+
+## Fases de recompensa
+
+| Fase | Leitura para fechar um pacote | Pontos do pacote | Saldo com os 15 min iniciais e sem gastos |
 | --- | --- | --- | --- |
-| 1 | 30 s | 20 | 35 min |
-| 2 | 40 s | 15 | 30 min |
-| 3 | 50 s | 12 | 27 min |
-| 4 | 60 s | 10 | 25 min |
+| 1 | 10 min | 20 | 35 min |
+| 2 | 10 min | 15 | 30 min |
+| 3 | 10 min | 12 | 27 min |
+| 4 | 10 min | 10 | 25 min |
 
-Toque no nível na tela inicial para escolher entre o plano semanal e um nível fixo. O modo automático começa no nível 1 quando o controle é ativado com um app de ganho. Ele muda a cada sete dias de calendário local e permanece no nível 4 ao chegar lá. O calendário continua correndo no modo manual. Voltar ao modo automático aplica o nível correspondente à data atual. As mudanças preservam os pontos já conquistados e o progresso parcial.
+Na **Jornada**, toque em **Ajustar recompensa** para escolher entre o plano semanal e uma fase fixa. O modo automático começa na fase 1 quando o controle é ativado com um app de ganho. Ele muda a cada sete dias de calendário local e permanece no nível 4 ao chegar lá. O calendário continua correndo no modo manual. Voltar ao modo automático aplica o nível correspondente à data atual. As mudanças preservam os pontos já conquistados e o progresso parcial.
 
-Os segundos de apps de ganho diferentes se acumulam. Cada ponto completo libera um minuto imediatamente. À meia-noite local, os pontos, as frações e o consumo do dia são zerados. As escolhas e o nível são mantidos. Retirar um app de um grupo não apaga o consumo ou os ganhos anteriores daquele dia. Em **Ajustes**, é possível alterar a base diária (0 a 1.440 minutos), ativar os olhos do Pisco na lateral, escolher se ele fala o saldo ao ser tocado e rever o passeio pela tela inicial, que aparece sozinho uma vez depois da primeira configuração. A fala precisa de uma voz local em português.
+Os minutos de apps de ganho diferentes se acumulam no mesmo pacote, mesmo com pausas no meio. À meia-noite local, os pontos, o pacote em andamento e o consumo do dia são zerados. As escolhas e o nível são mantidos. Retirar um app de um grupo não apaga o consumo ou os ganhos anteriores daquele dia. Em **Ajustes**, é possível alterar a base diária (0 a 1.440 minutos), ativar os olhos do Pisco na lateral, escolher se ele fala o saldo ao ser tocado e rever o passeio pela tela inicial, que aparece sozinho uma vez depois da primeira configuração. A fala precisa de uma voz local em português.
 
 A atualização da versão 0.3.1 preserva os apps de gasto, o acervo e os ganhos registrados. Na primeira abertura da versão 0.4.0, o valor inicial passa a ser 15 minutos. O controle requer uma nova ativação.
 

@@ -121,7 +121,7 @@ final class Sidekick extends View {
     private void eye(Canvas c,float x,float gaze,float openness){
         brush.setColor(INK);
         c.drawRoundRect(x-11,2,x+11,46,11,11,brush);
-        brush.setColor(LIME);
+        brush.setColor(state.tint);
         c.drawRoundRect(x-9.6f,3.4f,x+9.6f,44.6f,9.6f,9.6f,brush);
         c.save();
         c.scale(1,openness,x,22);

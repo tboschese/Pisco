@@ -24,9 +24,11 @@ public class JournalTest {
         ok(j.streak(105,10*M)==2&&j.streak(106,10*M)==1,"lacuna de um dia reinicia");
         long[] week=j.week(105,7*M);
         ok(week.length==7&&week[6]==7*M&&week[5]==10*M&&week[4]==0&&week[3]==4*M&&week[2]==12*M&&week[1]==10*M&&week[0]==0,"últimos sete dias");
+        long[] gone=j.weekSpent(105,2*M);
+        ok(gone.length==7&&gone[6]==2*M&&gone[1]==3*M&&gone[5]==0&&gone[0]==0,"distração dos últimos sete dias");
         boolean[] b=j.badges(105,0,0,1);
         ok(b[0]&&b[1]&&!b[2]&&!b[3]&&!b[4]&&!b[5]&&!b[6]&&!b[7],"conquistas iniciais");
-        ok(j.badges(105,24*M,0,2)[4]&&j.badges(105,0,0,2)[6]&&!j.badges(105,0,0,3)[7]&&j.badges(105,0,0,4)[7],"hora total e níveis do plano");
+        ok(j.badges(105,24*M,0,2)[4]&&!j.badges(105,0,0,4)[6]&&j.badges(105,0,0,5)[6]&&!j.badges(105,0,0,11)[7]&&j.badges(105,0,0,12)[7],"hora total e níveis do Pisco");
         ok(Journal.BADGES.length==b.length&&Journal.LEVELS.length==Budget.RATIOS.length,"tabelas alinhadas");
 
         Journal copy=new Journal();copy.load(j.save());

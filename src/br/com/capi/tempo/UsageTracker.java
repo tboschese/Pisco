@@ -92,7 +92,7 @@ final class UsageTracker {
             else if(shared&&b.selected.contains(s.beside)){b.apply(s.beside,ms);b.skip(s.id,ms);}
             else if(!b.earning.contains(s.id)){if(shared)b.skip(s.beside,ms);}
             else{
-                long good=shared||!b.reading(s.id,s.cls)?0:a==null?ms:a.counted(from,s.end);
+                long good=shared||!b.reading(s.id,s.cls)?0:a==null||(Readers.audio(s.id)&&a.sound())?ms:a.counted(from,s.end);
                 b.apply(s.id,good);b.skip(s.id,ms-good);
             }
         }

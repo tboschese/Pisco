@@ -13,7 +13,9 @@ final class Eyes extends View {
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path=new Path();
     private final RectF shell=new RectF();
-    private int mood=AWAKE;
+    private int mood=AWAKE,tint=LIME;
+    /** Cor do corpo dos olhos, liberada pelos níveis. */
+    void tint(int color){if(tint!=color){tint=color;invalidate();}}
     Eyes(Context c){super(c);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
     void mood(int next){if(mood!=next){mood=next;invalidate();}}
     private void lid(Canvas c,float x,float y,float bend){
@@ -25,7 +27,7 @@ final class Eyes extends View {
         p.setStyle(Paint.Style.FILL);
         p.setColor(INK);c.drawRoundRect(x-11,2,x+11,46,11,11,p);
         shell.set(x-9.6f,3.4f,x+9.6f,44.6f);
-        p.setColor(LIME);c.drawRoundRect(shell,9.6f,9.6f,p);
+        p.setColor(tint);c.drawRoundRect(shell,9.6f,9.6f,p);
         p.setColor(Color.WHITE);c.drawOval(x-8.5f,11,x+7.5f,33,p);
         p.setColor(INK);c.drawOval(x-6+gx,13+gy,x+5+gx,31+gy,p);
         p.setColor(Color.WHITE);c.drawCircle(x-2.4f+gx,17.6f+gy,1.7f,p);
@@ -33,12 +35,12 @@ final class Eyes extends View {
         path.rewind();path.addRoundRect(shell,9.6f,9.6f,Path.Direction.CW);c.clipPath(path);
         if(upper>.01f){
             float y=10.5f+23*upper;
-            p.setColor(LIME);c.drawRect(x-10,3,x+10,y,p);
+            p.setColor(tint);c.drawRect(x-10,3,x+10,y,p);
             lid(c,x,y,2.6f*(1-upper));
         }
         if(lower>.01f){
             float y=33.5f-23*lower;
-            p.setColor(LIME);c.drawRect(x-10,y,x+10,45,p);
+            p.setColor(tint);c.drawRect(x-10,y,x+10,45,p);
             lid(c,x,y,-3.2f);
         }
         c.restore();

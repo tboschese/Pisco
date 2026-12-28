@@ -97,7 +97,7 @@ final class Onboarding {
         q.add(get,q.text(Budget.RATIOS[0]/10+" min",32,LIME,true),0);q.add(get,q.text("de saldo",15,LILAC,true),2);
         LinearLayout steps=card(PAPER);
         q.step(steps,"1","Leia no app que você já usa","Kindle, leitor de PDF ou outro app que você marcar.");
-        q.step(steps,"2","Ganhe pontos","Cada ponto libera 1 minuto. No começo, "+6000/Budget.RATIOS[0]+" s de leitura já rendem 1 ponto.");
+        q.step(steps,"2","Feche pacotes de leitura","A cada 10 min lidos, entram "+Budget.RATIOS[0]/10+" min de saldo de uma vez. O tempo lido fica guardado ao longo do dia.");
         q.step(steps,"3","Gaste onde quiser","O saldo vale para os apps de distração que você escolher. Mensagens, mapas e o resto ficam livres.");
         q.step(steps,"4","Acabou o saldo?","O Pisco cobre o app com uma pausa e leva você de volta à leitura.");
     }
@@ -117,15 +117,15 @@ final class Onboarding {
         head.addView(q.badge("✓",LIME,34),q.dp(34),q.dp(34));
         LinearLayout col=q.box(false);q.fill(head,col,12);
         q.add(col,q.text("Meta diária: 10 min de leitura",16,INK,true),0);
-        q.add(col,q.text("Cada dia com a meta aumenta sua sequência e abre conquistas.",13,MUTED,false),3);
+        q.add(col,q.text("Cada dia com a meta aumenta sua sequência. A leitura acumulada sobe o nível do Pisco e libera cards e cores.",13,MUTED,false),3);
         LinearLayout plan=card(0xfff1e2ff);
-        q.add(plan,q.text("Quatro níveis",16,INK,true),0);
+        q.add(plan,q.text("Quatro fases de recompensa",16,INK,true),0);
         q.add(plan,q.text("A cada 7 dias a recompensa por 10 min diminui um pouco, para a leitura virar rotina sem depender do prêmio.",13,MUTED,false),4);
         LinearLayout ladder=q.add(plan,q.box(true),12);
         for(int i=0;i<Budget.RATIOS.length;i++){
             LinearLayout cell=q.box(false);cell.setBackground(q.shape(PAPER,14));cell.setPadding(q.dp(8),q.dp(9),q.dp(8),q.dp(10));
             q.add(cell,q.text(Budget.RATIOS[i]/10+" min",16,INK,true),0).setGravity(Gravity.CENTER);
-            q.add(cell,q.text("Nível "+(i+1),11,MUTED,true),2).setGravity(Gravity.CENTER);
+            q.add(cell,q.text("Fase "+(i+1),11,MUTED,true),2).setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);if(i>0)p.leftMargin=q.dp(6);
             ladder.addView(cell,p);
         }

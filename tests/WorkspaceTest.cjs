@@ -57,4 +57,28 @@ assert.match(service,/control\.attention\.reset\(\);dark=true;watch\(\);/);
 assert.match(service,/removeViewImmediate\(watcher\)/);
 assert.match(read("src/br/com/capi/tempo/Control.java"),/UsageTracker\.post\(b,spans,midnight,changed,attention\)/);
 assert.match(read("docs/PRIVACIDADE.md"),/Não sabe onde foi o toque/);
-console.log("Configuração do VS Code, isolamento do manifesto Dev, orientação de configuração restrita, pacote da Play, passeio guiado e sinal de toque OK");
+// Audiolivro no escuro: só o app de escuta que estava sozinho na frente, com áudio, e com limite de silêncio.
+assert.match(service,/if\(!dark\)\{listening=sound&&Readers\.audio\(front\)&&control\.earns\(front\)\?front:"";quiet=0;\}/);
+assert.match(service,/if\(gap\|\|quiet>QUIET\)listening="";\s*if\(sound&&!listening\.isEmpty\(\)\)control\.listen\(listening,now-previous\);/);
+assert.match(service,/if\(awake\)front=tracker\.beside\(\)\.isEmpty\(\)\?current:"";/);
+// Cartão principal em páginas, com a leitura primeiro.
+const panel=read("src/br/com/capi/tempo/QuickPanel.java");
+assert.match(panel,/slides\.page\(reading\);slides\.page\(spending\);/);
+assert.match(panel,/"Leitura de hoje"[\s\S]*"Uso de apps hoje"/);
+assert.match(panel,/versus\(rows,b\);/);
+assert.match(read("src/br/com/capi/tempo/Slides.java"),/go\(\(getScrollX\(\)\+getWidth\(\)\/2\)\/getWidth\(\)\)/);
+// Níveis do Pisco: coleção na Jornada, doze cards no pacote e cor aplicada aos olhos.
+assert.match(panel,/collection\(rows,j\.totalRead\(read\),page\);/);
+assert.match(panel,/eyes\.tint\(data\.tint\);/);
+assert.match(read("src/br/com/capi/tempo/Sidekick.java"),/brush\.setColor\(state\.tint\);/);
+for(let n=1;n<=12;n++)assert.ok(fs.existsSync(`res/drawable-nodpi/card_${String(n).padStart(2,"0")}.webp`),"card "+n);
+// Subida de nível: o card fica virado até a revelação, que só marca o nível como visto ao fechar.
+const reveal=read("src/br/com/capi/tempo/Reveal.java");
+assert.match(panel,/if\(!asked&&\(!data\.toured\|\|!data\.hasApps\(\)\|\|!isShown\(\)\|\|!host\.hasWindowFocus\(\)\)\)return false;/);
+assert.match(panel,/Reveal\.show\(this,next,next<top,this::journey,\(\)->\{revealing=false;data\.sawLevel\(next\);update\(\);\}\);/);
+assert.match(panel,/fresh\?Reveal\.back\(this,new Eyes\(host\)\):cardArt\(i,open\)/);
+assert.doesNotMatch(panel,/private void journey\(\)\{\s*data\.sawLevel/);
+assert.match(read("src/br/com/capi/tempo/Control.java"),/void sawLevel\(int shown\)\{int now=Math\.min\(shown,level\(\)\);if\(now>seenLevel\)/);
+assert.match(reveal,/ValueAnimator\.ofFloat\(0,540\)/);
+assert.match(reveal,/for\(ValueAnimator a:running\)a\.cancel\(\);\s*if\(done!=null\)done\.run\(\);/);
+console.log("Configuração do VS Code, isolamento do manifesto Dev, orientação de configuração restrita, pacote da Play, passeio guiado, sinal de toque, audiolivro, cartão em páginas, coleção e revelação do card OK");

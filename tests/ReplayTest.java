@@ -11,13 +11,13 @@ public class ReplayTest {
             b.setBase(0);
             String[] names={"reader","pdf","video","social","free"};
             List<Long> at=new ArrayList<>();List<String> apps=new ArrayList<>();
-            int interval=new int[]{30,40,50,60}[b.mode-1]*1000;
+            long reward=new int[]{20,15,12,10}[b.mode-1]*60000L;
             long reading=0,spent=0,clock=0;
             for(int n=0;n<1000;n++){
                 long duration=1+rng.nextInt(5400);int idx=rng.nextInt(names.length);
                 at.add(clock);apps.add(names[idx]);
                 if(idx<=1)reading+=duration;
-                else if(idx<=3)spent=Math.min(reading/interval*60000,spent+duration);
+                else if(idx<=3)spent=Math.min(reading/600000*reward,spent+duration);
                 clock+=duration;
             }
             UsageTracker tracker=new UsageTracker();tracker.reset(0);
@@ -31,7 +31,7 @@ public class ReplayTest {
                 }
                 UsageTracker.post(b,tracker.finish(end),0,0);start=end;
             }
-            if(b.used()!=spent||b.learned()!=reading||b.left()!=reading/interval*60000-spent)throw new AssertionError("Seed "+seed);
+            if(b.used()!=spent||b.learned()!=reading||b.left()!=reading/600000*reward-spent)throw new AssertionError("Seed "+seed);
         }
         System.out.println("100.000 intervalos em sessões com janelas sobrepostas e quatro níveis OK");
         resets();

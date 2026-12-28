@@ -13,6 +13,8 @@ O Pisco é um app para Android que troca tempo de leitura por tempo em apps de d
 | Notificações (opcional) | Mostrar o saldo enquanto o controle está ativo e um botão para pausar | Não envia mensagens promocionais |
 | Lista de apps instalados que podem ser abertos | Sugerir quais apps rendem pontos e quais gastam saldo, e mostrar a lista para você escolher | Não envia a lista para fora do aparelho |
 
+Para os apps de audiolivro que você marcar, o Pisco também pergunta ao Android se há áudio tocando no aparelho. A resposta é só sim ou não, sem dizer qual app toca nem o quê.
+
 Cada acesso é pedido em uma tela própria, com explicação, e você pode recusar. Sem o acesso aos dados de uso e a permissão de aparecer sobre outros apps o controle não funciona. A notificação é opcional.
 
 ## O que fica guardado no aparelho

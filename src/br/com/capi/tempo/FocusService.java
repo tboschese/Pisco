@@ -19,6 +19,11 @@ public final class FocusService extends Service {
     private UsageStatsManager stats;
     private PowerManager power;
     private KeyguardManager keyguard;
+    private android.media.AudioManager audio;
+    /** front é o app sozinho na frente na última consulta desbloqueada. listening é o app de escuta que segue rendendo no escuro. */
+    private String front="",listening="";
+    private long quiet;
+    private static final long QUIET=30000;
     private Sidekick eyes;
     private WindowManager windows;
     private HandlerThread worker;
@@ -36,6 +41,7 @@ public final class FocusService extends Service {
         stats=getSystemService(UsageStatsManager.class);
         power=getSystemService(PowerManager.class);
         keyguard=getSystemService(KeyguardManager.class);
+        audio=getSystemService(android.media.AudioManager.class);
         windows=getSystemService(WindowManager.class);
         eyes=new Sidekick(this,control);
         NotificationChannel channel=new NotificationChannel(CHANNEL,"Controle de tempo",NotificationManager.IMPORTANCE_LOW);
@@ -51,6 +57,7 @@ public final class FocusService extends Service {
             .setContentText(gaining&&held==Budget.IDLE?"Sem toque há 2 min. Toque na tela para voltar a pontuar."
                 :gaining&&held==Budget.MENU?"Abra um livro para voltar a pontuar."
                 :gaining&&held==Budget.SHARED?"Com dois apps na tela, a leitura não pontua."
+                :gaining&&held==Budget.SILENT?"Sem áudio tocando. Dê play para voltar a pontuar."
                 :lastMinutes>0?"Saldo de "+lastMinutes+" min nos apps escolhidos.":"Saldo esgotado. Use um app que rende pontos.")
             .setSmallIcon(android.R.drawable.ic_media_pause)
             .setOnlyAlertOnce(true).setOngoing(true).setContentIntent(open)
@@ -103,6 +110,17 @@ public final class FocusService extends Service {
             boolean gap=!UsageTracker.safeGap(now-previous,elapsed-uptime);
             if(!awake||gap)tracker.reset(now);
             if(awake&&dark)control.attention.wake(now);
+            boolean sound=false;
+            try{sound=audio.isMusicActive();}catch(RuntimeException ignored){}
+            control.attention.sound(sound);
+            // Audiolivro com a tela apagada ou bloqueada: rende enquanto o áudio não para por mais de QUIET.
+            if(awake)listening="";
+            else{
+                if(!dark){listening=sound&&Readers.audio(front)&&control.earns(front)?front:"";quiet=0;}
+                quiet=sound?0:quiet+Math.max(0,now-previous);
+                if(gap||quiet>QUIET)listening="";
+                if(sound&&!listening.isEmpty())control.listen(listening,now-previous);
+            }
             dark=!awake;
             // Só com o aparelho desbloqueado. Após um reset a janela é longa uma vez, para reencontrar o app que já estava aberto.
             if(awake){
@@ -122,6 +140,7 @@ public final class FocusService extends Service {
             previous=now;uptime=elapsed;
             if(!unlocked())tracker.reset(now);
             String current=tracker.current();
+            if(awake)front=tracker.beside().isEmpty()?current:"";
             if(running.get())control.account(tracker.finish(now),current,tracker.activity(),tracker.beside());
             main.post(()->update(current));
             if(running.get())query.postDelayed(this,awake?PERIOD:1500);

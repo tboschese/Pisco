@@ -9,14 +9,14 @@ final class Journal {
     static final String[] LEVELS={"Piscadela","Olho aberto","Olho vivo","Olhar de mestre"};
     /** Símbolo, nome e como ganhar. A ordem é a de badges(). */
     static final String[][] BADGES={
-        {"1","Primeiro minuto","Ganhe 1 ponto"},
+        {"1","Primeiro pacote","Feche 10 min de leitura"},
         {"✓","Meta do dia","Some 10 min em um dia"},
         {"3","Três seguidos","Bata a meta 3 dias seguidos"},
         {"7","Semana cheia","Bata a meta 7 dias seguidos"},
         {"1h","Uma hora","Some 1 hora no total"},
         {"5h","Cinco horas","Some 5 horas no total"},
-        {"N2","Subiu de nível","Chegue ao nível 2 do plano"},
-        {"N4","Olhar de mestre","Chegue ao nível 4 do plano"}};
+        {"N5","Leitor de bolso","Chegue ao nível 5"},
+        {"N12","Olhar de mestre","Chegue ao nível 12"}};
     static final class Day {
         final long read,spent,points;
         Day(long r,long s,long p){read=r;spent=s;points=p;}
@@ -53,11 +53,17 @@ final class Journal {
         for(int i=0;i<6;i++){Day d=days.get(today-6+i);out[i]=d==null?0:d.read;}
         out[6]=Math.max(0,readToday);return out;
     }
-    /** planLevel é o nível do plano automático, não um nível fixado à mão. */
-    boolean[] badges(long today,long readToday,long pointsToday,int planLevel){
+    /** Tempo em apps que gastam saldo nos últimos 7 dias, do mais antigo até hoje. */
+    long[] weekSpent(long today,long spentToday){
+        long[] out=new long[7];
+        for(int i=0;i<6;i++){Day d=days.get(today-6+i);out[i]=d==null?0:d.spent;}
+        out[6]=Math.max(0,spentToday);return out;
+    }
+    /** level é o nível do Pisco, de Levels, e não a fase do plano de recompensa. */
+    boolean[] badges(long today,long readToday,long pointsToday,int level){
         int top=best(today,readToday);long read=totalRead(readToday);
         return new boolean[]{totalPoints(pointsToday)>=1,goalDays(readToday)>=1,top>=3,top>=7,
-            read>=6*GOAL,read>=30*GOAL,planLevel>=2,planLevel>=4};
+            read>=6*GOAL,read>=30*GOAL,level>=5,level>=12};
     }
     String save(){
         StringBuilder s=new StringBuilder("v1|"+totalRead+"|"+totalPoints+"|"+goalDays+"|"+best+"|"+runLen+"|"+runEnd+"|");

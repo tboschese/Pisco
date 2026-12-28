@@ -19,7 +19,7 @@ Uma pessoa escolhe Kindle e um leitor de PDF para ganhar pontos. Escolhe Instagr
 | Aplicativos | O Pisco sugere os dois grupos a partir dos apps instalados. A pessoa confirma e pode mudar | Implementado, validar no aparelho |
 | Unidade | Um ponto libera um minuto no saldo compartilhado | Implementado |
 | Início do dia | 15 minutos, ajustáveis | Definido pelo usuário |
-| Primeiro nível | 10 minutos em app de ganho liberam 20 minutos | Definido pelo usuário em 28/12/2026, depois de achar 30 minutos fácil demais |
+| Primeiro nível | 10 minutos em app de ganho liberam 20 minutos, em pacote fechado | Definido pelo usuário em 28/12/2026, depois de achar 30 minutos e o ganho gradual fáceis demais |
 | Progressão | Reduzir a recompensa gradualmente ao longo das semanas | Definido pelo usuário |
 | Níveis seguintes | Liberar 15, 12 e 10 minutos. Permitir fixar um nível | Definido pelo usuário em 28/12/2026 |
 | Motivação | Olhos do Pisco na lateral, com consulta por toque e fala opcional | Implementado, validar no aparelho |
@@ -34,7 +34,9 @@ A medição externa usa o tempo do app em primeiro plano com tela interativa e d
 - **App sozinho.** Com tela dividida ou janela flutuante, o leitor não pontua.
 - **Tela de leitura.** No Kindle, Google Play Livros, Adobe Acrobat e ReadEra, biblioteca, loja e ajustes não pontuam depois que a tela do livro apareceu no dia. Os nomes das telas ainda não foram conferidos em aparelho. Outros leitores pontuam em qualquer tela.
 
-O tempo que não pontuou aparece em **Meu dia**, e a notificação diz o motivo da espera. Vídeo em miniatura sobre o leitor não é detectado. Quem vira a página pelos botões de volume precisa tocar na tela a cada 2 minutos. O Pisco não acessa a conta da Amazon, não examina o conteúdo de outras telas e não comprova atenção ou compreensão.
+O tempo que não pontuou aparece em **Meu dia**, e a notificação diz o motivo da espera. **Audiolivros.** Audible, Storytel, Libby e Blinkist entram como sugestão de ganho. Nesses apps, áudio tocando dispensa o toque. Se o app estava sozinho na frente quando a tela apagou e o áudio continua, o tempo segue contando até o áudio parar por mais de 30 s ou a tela ser desbloqueada. O Android informa só se há áudio tocando, não de qual app. Isso ainda não foi testado em aparelho.
+
+Vídeo em miniatura sobre o leitor não é detectado. Quem vira a página pelos botões de volume precisa tocar na tela a cada 2 minutos. O Pisco não acessa a conta da Amazon, não examina o conteúdo de outras telas e não comprova atenção ou compreensão.
 
 ## 3. Experiência principal
 
@@ -48,20 +50,20 @@ O tempo que não pontuou aparece em **Meu dia**, e a notificação diz o motivo 
 
 **Retomar.** Só uma pausa pedida pela pessoa desliga o controle. Se o processo for encerrado, o Pisco retoma a contagem na próxima abertura. Se o Android revogar um acesso, a tela inicial mostra **Falta um acesso** e leva de volta à configuração.
 
-**Ganhar.** A pessoa abre o leitor diretamente ou usa **Ganhar agora**. Os pontos entram um a um conforme o tempo passa. No primeiro nível, bastam 30 segundos para o primeiro ponto. O usuário pode continuar em outro leitor sem perder o progresso diário.
+**Ganhar.** A pessoa abre o leitor diretamente ou usa **Ganhar agora**. O saldo entra em pacotes fechados: a cada 10 minutos de leitura, o pacote do nível é liberado inteiro, de uma vez. Antes disso nada entra. O pacote em andamento fica guardado ao longo do dia, soma entre leitores e sessões, e zera à meia-noite. A tela inicial e a pausa mostram quanto falta para fechar.
 
-**Gastar.** O saldo cai durante o uso de qualquer app de gasto. O toque no personagem opcional mostra quanto resta. Na tela inicial, tocar no saldo abre **Meu dia**, com o tempo por app e os ganhos adicionais.
+**Gastar.** O saldo cai durante o uso de qualquer app de gasto. O toque no personagem opcional mostra quanto resta. Na tela inicial, o cartão principal tem duas páginas. A padrão mostra a leitura de hoje, o pacote em andamento e o saldo. Deslizando para o lado aparece o uso dos apps de gasto e o saldo que resta. Tocar no cartão abre **Meu dia**, com o tempo por app, os ganhos adicionais e a comparação entre leitura e distração nos últimos 7 dias.
 
 **Quando o saldo acaba.** O Pisco cobre o app de gasto com uma tela de pausa em tela cheia, com os olhos sonolentos e o nome do app pausado. Mostra quanto falta para o próximo ponto e oferece acesso a um app de ganho quando disponível. O usuário também pode abrir o Pisco, voltar ao início ou pausar o controle. O Android e alguns aplicativos podem limitar essa sobreposição.
 
 ## 4. Regras de incentivo
 
-| Nível | Período automático | Para liberar 1 min | Ganho em 10 min | Saldo após 10 min sem gastos |
+| Nível | Período automático | Leitura por pacote | Saldo do pacote | Saldo após 10 min sem gastos |
 |---|---|---:|---:|---:|
-| 1 | Dias 1 a 7 | 30 s | 20 min | 35 min |
-| 2 | Dias 8 a 14 | 40 s | 15 min | 30 min |
-| 3 | Dias 15 a 21 | 50 s | 12 min | 27 min |
-| 4 | A partir do dia 22 | 60 s | 10 min | 25 min |
+| 1 | Dias 1 a 7 | 10 min | 20 min | 35 min |
+| 2 | Dias 8 a 14 | 10 min | 15 min | 30 min |
+| 3 | Dias 15 a 21 | 10 min | 12 min | 27 min |
+| 4 | A partir do dia 22 | 10 min | 10 min | 25 min |
 
 O dia 1 é a data local da primeira ativação com um app de ganho. A contagem segue dias de calendário. Fixar um nível preserva os ganhos anteriores. Voltar ao modo automático aplica a semana corrente. O plano permanece no quarto nível depois de alcançá-lo.
 
@@ -71,8 +73,12 @@ Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações 
 
 - **Meta diária.** 10 minutos no dia em apps que rendem pontos. Não muda o saldo nem a taxa.
 - **Sequência.** Conta os dias seguidos com a meta. Antes de bater a meta de hoje, a sequência até ontem continua valendo até a meia-noite. Um dia sem a meta zera.
-- **Níveis.** Os quatro níveis ganham nome: Piscadela, Olho aberto, Olho vivo e Olhar de mestre. A tabela de recompensa e os períodos de sete dias não mudam.
-- **Conquistas.** Primeiro ponto, meta do dia, 3 e 7 dias seguidos, 1 e 5 horas no total, e níveis 2 e 4 do plano automático. Fixar um nível à mão não libera conquista de nível.
+- **Níveis do Pisco.** São doze: Piscadela, Olho aberto, Olho vivo, Curioso, Leitor de bolso, Devorador de capítulos, Coruja, Rato de biblioteca, Maratonista, Sábio, Lenda e Olhar de mestre. Sobem com a leitura acumulada, em pacotes de 10 min: 0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55 e 66 pacotes. O nível não muda a recompensa. Decisão minha de 28/12/2026 para atender ao pedido de mais níveis sem mexer na tabela que o usuário acabou de definir.
+- **Cards colecionáveis.** Cada nível libera um card ilustrado do Pisco. A **Jornada** mostra a coleção, com os bloqueados apagados, e abre o card em tela cheia. Os cards têm quatro raridades, em faixas de três níveis: comum, raro, épico e lendário. As artes foram geradas pelo Codex a pedido do usuário e refeitas em 28/12/2026, com cena, luz e profundidade, porque a primeira leva ficou simples demais.
+- **Revelação do card.** Ao subir de nível, a tela inicial abre o card novo virado. A pessoa toca, o card gira e mostra a arte, com raios e confete. Pedido do usuário em 28/12/2026. Se mais de um nível subiu, os cards aparecem um por vez.
+- **Cores do Pisco.** Lima no começo, Céu no nível 3, Pêssego no 5, Lilás no 7, Rosa no 9 e Ouro no 12. A cor vale para os olhos da tela inicial e da lateral.
+- **Fases de recompensa.** As quatro fases do plano de sete dias, antes chamadas de níveis, seguem com a tabela 20, 15, 12 e 10.
+- **Conquistas.** Primeiro pacote, meta do dia, 3 e 7 dias seguidos, 1 e 5 horas no total, e níveis 5 e 12 do Pisco.
 - **Histórico.** Os últimos 35 dias com uso ficam guardados no aparelho. Os totais não se perdem quando dias antigos saem.
 
 ### Atividades opcionais
@@ -88,9 +94,9 @@ Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações 
 | R01 | Primeira abertura com dados limpos | Saldo de 15 minutos, nível 1, controle parado e mascote lateral desativado |
 | R02 | Buscar “PDF” e escolher um leitor instalado | Sugestões pertinentes e seleção salva. O mesmo app fica indisponível no grupo oposto |
 | R03 | Recusar acesso de uso ou sobreposição | A contagem não começa. O usuário consegue retomar a configuração |
-| R04 | Usar dois apps de ganho por 10 s cada, no nível 1 | Somar 1 ponto. Completar 10 min no total gera 30 pontos |
+| R04 | Usar dois apps de ganho por 5 min cada, no nível 1 | Nada entra até o total chegar a 10 min. Ao fechar, entram 20 pontos de uma vez |
 | R05 | Consumir 8 min em A e 7 min em B, com base de 15 e sem ganhos | Saldo zero para A e B. Apps neutros e leitores continuam acessíveis |
-| R06 | Zerar e usar leitor por 30 s, nível 1, sem fração pendente | Liberar 1 minuto para qualquer app de gasto |
+| R06 | Zerar e usar leitor por 10 min, nível 1, sem pacote em andamento | Liberar 20 minutos para qualquer app de gasto ao fechar o pacote. Com 9 min, nada é liberado |
 | R07 | Bloquear a tela ou pausar o controle | Não computar o intervalo inativo. Validar a retomada no aparelho |
 | R08 | Virar o dia 7 para o dia 8 em automático | Renovar a base e exibir 25 pontos por 10 min. No modo fixo, manter a taxa escolhida |
 | R09 | Desativar o mascote e continuar monitorando | Não mostrar os olhos. O saldo continua funcionando e a pausa ainda aparece ao zerar |
@@ -103,10 +109,16 @@ Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações 
 | R16 | Ler 10 min hoje depois de dois dias seguidos com a meta | Sequência passa de 2 para 3 e a conquista de três seguidos abre. O saldo segue a regra do nível |
 | R17 | Abrir o Pisco com dados limpos | A apresentação aparece uma vez. Pular ou concluir não a mostra de novo. Voltar no primeiro passo sai do app sem pular |
 | R18 | Instalar por arquivo no Android 15 ou posterior e abrir o acesso ao uso | A chave aparece cinza. Ao voltar, o Pisco explica a configuração restrita e abre a página do app para liberar. Depois de liberar, o acesso é concedido e o passo conclui |
-| R19 | Concluir a escolha dos apps e os acessos pela primeira vez | O passeio aparece sobre a tela inicial, com o foco no saldo. Próximo percorre os elementos visíveis e rola a tela até cada um. Pular, Entendi ou Voltar encerram e ele não volta sozinho. Ajustes → Ver o passeio repete |
+| R19 | Concluir a escolha dos apps e os acessos pela primeira vez | O passeio aparece sobre a tela inicial, com o foco no cartão principal. Próximo percorre os elementos visíveis e rola a tela até cada um. Pular, Entendi ou Voltar encerram e ele não volta sozinho. Ajustes → Ver o passeio repete |
 | R20 | Deixar o leitor aberto sem tocar por mais de 2 min, com o sinal de toque disponível | Os pontos param e a notificação mostra **Contagem em espera**. Um toque retoma. **Meu dia** soma o tempo sem pontuar |
 | R21 | Abrir o leitor em janela flutuante ou tela dividida com outro app | O leitor não pontua. Se o outro app gasta saldo, o saldo cai |
 | R22 | No Kindle, abrir um livro e voltar à biblioteca | A biblioteca não pontua. Voltar ao livro retoma |
+| R23 | Abrir a tela inicial e deslizar o cartão principal para o lado | A primeira página mostra a leitura de hoje e quanto falta para fechar o pacote. A segunda mostra o uso dos apps de gasto e o saldo. Os pontos no topo indicam a página |
+| R24 | Abrir **Meu dia** depois de alguns dias de uso | **Leitura × distração** mostra duas barras por dia, na mesma escala, e os totais de 7 dias |
+| R25 | Ouvir um audiolivro no Audible e apagar a tela | O tempo continua contando enquanto o áudio toca. Pausar o áudio por mais de 30 s encerra a contagem até o aparelho ser desbloqueado |
+| R26 | Fechar o primeiro pacote de leitura | O Pisco passa ao nível 2, a tela inicial avisa do card novo e a **Jornada** mostra dois cards abertos |
+| R27 | Chegar ao nível 3 e escolher a cor Céu na **Jornada** | Os olhos da tela inicial e da lateral mudam de cor. Cores de níveis futuros ficam bloqueadas |
+| R28 | Subir de nível e voltar à tela inicial | O card novo aparece virado. Um toque gira o card e mostra a arte, o nome e a raridade. **Continuar** fecha e o card passa a aparecer aberto na coleção |
 
 Os critérios descrevem o comportamento esperado. O registro do que foi efetivamente testado está em `docs/VALIDACAO.md`.
 

@@ -20,20 +20,22 @@ public class BudgetTest {
         ok(b.left()==20*M&&b.learned()==10*M,"neutro");
         b.apply("Game",21*M);
         ok(b.left()==0&&b.used()==35*M&&b.block("Social")&&b.block("Game")&&!b.block("Kindle")&&!b.block("outro"),"pausa só nos apps de gasto");
-        b.apply("PDF",14999);b.apply("Kindle",15000);
-        ok(b.left()==0&&b.untilPoint()==1,"segmentos fracionários compartilhados");
+        b.apply("PDF",5*M-1);b.apply("Kindle",5*M);
+        ok(b.left()==0&&b.bonus==20*M&&b.untilPack()==1&&b.block("Social"),"pacote aberto não libera nada e soma entre apps");
         b.apply("PDF",1);
-        ok(b.left()==M&&!b.block("Social"),"30 segundos liberam um minuto no nível 1");
+        ok(b.left()==20*M&&b.progress==0&&!b.block("Social"),"pacote fechado libera 20 min de uma vez no nível 1");
+        b.apply("Kindle",25*M);
+        ok(b.left()==60*M&&b.progress==5*M&&b.reward()==20*M,"dois pacotes de uma vez guardam a sobra");
+        b.apply("Game",40*M);
         try{b.choose(false,group("PDF"));throw new AssertionError("duplo");}catch(IllegalArgumentException expected){}
         ok(b.selected.contains("Social")&&!b.selected.contains("PDF"),"grupos exclusivos");
         b.choose(false,group("Game"));
-        ok(b.used()==35*M&&b.left()==M,"editar apps não reembolsa consumo");
-        ok(b.credit("training",5)&&b.left()==6*M&&!b.credit("training",5),"exercício sem repetição");
-        b.apply("PDF",15000);b.mode=4;
-        b.apply("PDF",30000);
-        ok(b.left()==7*M&&b.progress==0,"troca manual preserva saldo e frações");
-        b.mode=0;b.rollover(101);
-        ok(b.left()==15*M&&b.progress==0&&b.learned()==0&&b.credited.isEmpty()&&b.selected.size()==1,"meia-noite");
+        ok(b.used()==75*M&&b.left()==20*M,"editar apps não reembolsa consumo");
+        ok(b.credit("training",5)&&b.left()==25*M&&!b.credit("training",5),"exercício sem repetição");
+        b.mode=4;b.apply("PDF",5*M);
+        ok(b.left()==35*M&&b.progress==0,"troca manual preserva o pacote aberto, que fecha no nível novo");
+        b.mode=0;b.apply("PDF",3*M);b.rollover(101);
+        ok(b.left()==15*M&&b.progress==0&&b.learned()==0&&b.credited.isEmpty()&&b.selected.size()==1,"meia-noite zera o pacote aberto");
         for(int i=0;i<5;i++){
             b.rollover(100+7*i);b.apply("Kindle",10*M);
             ok(b.bonus==new int[]{20,15,12,10,10}[i]*M,"plano semana "+(i+1));

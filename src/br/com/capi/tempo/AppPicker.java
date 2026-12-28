@@ -64,7 +64,7 @@ final class AppPicker {
                 cell.rightMargin=q.dp(8);links.addView(entry,cell);
             }
             if(links.getChildCount()>0){
-                section("Leitores na Play Store");
+                section("Leitura e audiolivros na Play Store");
                 carousel.addView(links);q.add(rows,carousel,7);
             }
         }

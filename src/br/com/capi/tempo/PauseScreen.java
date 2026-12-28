@@ -73,12 +73,12 @@ final class PauseScreen extends ScrollView {
         if(!drawn)Art.floatGently(eyes,dp(5));
         TextView brand=label(stage,"PISCO",13,LIME,true,22);brand.setLetterSpacing(.22f);
         label(stage,"Seu saldo acabou",31,CREAM,true,6).setLetterSpacing(-.02f);
-        String pick=null;long wait,progress;
+        String pick=null;long wait,progress,gain;
         synchronized(control){
             for(String id:control.b.earning){
                 if(c.getPackageManager().getLaunchIntentForPackage(id)!=null){pick=id;break;}
             }
-            wait=control.b.untilPoint();progress=control.b.progress;
+            wait=control.b.untilPack();progress=control.b.progress;gain=control.b.reward()/Budget.MIN;
         }
         label(stage,control.name(blocked)+" volta quando você ganhar mais tempo.",16,LILAC,false,8);
 
@@ -87,10 +87,10 @@ final class PauseScreen extends ScrollView {
         LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-1,-2);gp.topMargin=dp(26);stage.addView(goal,gp);
         String time=QuickPanel.duration((wait+999)/1000*1000L);
         label(goal,pick==null?(QuickPanel.EXERCISES?"Escolha um app que rende pontos ou faça um exercício para liberar mais tempo.":"Escolha um app que rende pontos para liberar mais tempo.")
-            :"Faltam "+time+" em um app que rende pontos para liberar mais 1 minuto.",15,CREAM,true,0);
+            :"Faltam "+time+" de leitura em um app que rende pontos para liberar "+gain+" min.",15,CREAM,true,0);
         if(pick!=null){
             ProgressBar bar=new ProgressBar(c,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(1000);
-            bar.setProgress((int)(1000*progress/(100*Budget.MIN)));
+            bar.setProgress((int)(1000*progress/Budget.PACK));
             bar.setProgressTintList(android.content.res.ColorStateList.valueOf(LIME));
             bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff6b5880));
             LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(11);goal.addView(bar,bp);

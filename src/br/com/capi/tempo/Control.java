@@ -21,6 +21,8 @@ final class Control {
     final Attention attention=new Attention();
     /** Motivo de o app que rende, aberto agora, não pontuar. Budget.COUNTING quando pontua ou não há app que rende na tela. */
     volatile int hold;
+    /** Cor escolhida para o Pisco, o nível já visto na coleção e a cor em uso, já validada pelo nível. */
+    volatile int skin,seenLevel,tint=Levels.COLORS[0];
     private final Context ctx;
     private volatile Map<String,String> labels=Collections.emptyMap(),reasons=Collections.emptyMap();
     private volatile Map<String,Integer> kinds=Collections.emptyMap();
@@ -36,9 +38,11 @@ final class Control {
         b.day=prefs.getLong("day",0);
         b.base=prefs.getLong("exchangeBase",15*Budget.MIN);
         b.bonus=prefs.getLong("bonus",0);b.appBonus=prefs.getLong("appBonus",0);
-        b.progress=prefs.getLong("progress100",0);b.excess=prefs.getLong("excess",0);
+        b.excess=prefs.getLong("excess",0);
         b.start=prefs.getLong("planStart",0);
         b.mode=prefs.getInt("levelMode",0);
+        // Antes o progresso era a fração de um ponto, em centésimos de ms multiplicados pela taxa.
+        b.progress=Math.max(0,Math.min(Budget.PACK-1,prefs.contains("pack")?prefs.getLong("pack",0):prefs.getLong("progress100",0)/b.rate()));
         pet=prefs.getBoolean("pet",false);voice=prefs.getBoolean("voice",true);
         wanted=prefs.getBoolean("wanted",false);
         b.selected.addAll(prefs.getStringSet("selected",Collections.emptySet()));
@@ -53,6 +57,9 @@ final class Control {
         profileName=prefs.getString("profileName","");
         onboarded=prefs.getBoolean("onboarded",false)||!b.selected.isEmpty()||!b.earning.isEmpty();
         toured=prefs.getBoolean("toured",false);
+        skin=prefs.getInt("skin",0);seenLevel=prefs.getInt("seenLevel",0);
+        if(seenLevel==0)seenLevel=level();
+        tint=Levels.tint(skin,level());
         try{
             JSONObject map=new JSONObject(prefs.getString("names","{}"));
             Map<String,String> savedLabels=new HashMap<>();
@@ -74,10 +81,10 @@ final class Control {
         for(String id:b.selected)chosenNames.put(id,name(id));
         for(String id:b.earning)chosenNames.put(id,name(id));
         prefs.edit().putLong("day",b.day).putLong("exchangeBase",b.base).putLong("bonus",b.bonus)
-            .putLong("appBonus",b.appBonus).putLong("progress100",b.progress).putLong("excess",b.excess)
+            .putLong("appBonus",b.appBonus).putLong("pack",b.progress).remove("progress100").putLong("excess",b.excess)
             .putLong("planStart",b.start).putInt("levelMode",b.mode)
             .putBoolean("pet",pet).putBoolean("voice",voice).putBoolean("wanted",wanted)
-            .putBoolean("onboarded",onboarded).putBoolean("toured",toured).putString("profileName",profileName).remove("profileAccount")
+            .putBoolean("onboarded",onboarded).putBoolean("toured",toured).putInt("skin",skin).putInt("seenLevel",seenLevel).putString("profileName",profileName).remove("profileAccount")
             .putString("journal",b.journal.save())
             .putStringSet("selected",new HashSet<>(b.selected)).putStringSet("credited",new HashSet<>(b.credited))
             .putStringSet("earning",new HashSet<>(b.earning)).putString("names",new JSONObject(chosenNames).toString())
@@ -95,6 +102,14 @@ final class Control {
         hold=b.earning.contains(id)?b.hold(id,cls,beside,System.currentTimeMillis(),attention):Budget.COUNTING;
         if(reset||before!=b.bonus||!id.equals(observed)||(!id.isEmpty()&&SystemClock.elapsedRealtime()-saved>=5000))persist();
         observed=id;
+    }
+    /** Áudio com a tela apagada: o app de escuta que ficou na frente recebe o intervalo direto. */
+    synchronized void listen(String id,long ms){
+        if(!b.enabled||!b.earning.contains(id)||ms<=0||ms>30000)return;
+        today();
+        long before=b.bonus;
+        b.apply(id,ms);
+        if(before!=b.bonus||SystemClock.elapsedRealtime()-saved>=5000)persist();
     }
     synchronized boolean selected(String id){return b.watches(id);}
     synchronized boolean earns(String id){return b.earning.contains(id);}
@@ -156,6 +171,14 @@ final class Control {
     }
     synchronized void finishOnboarding(){onboarded=true;persist();}
     synchronized void finishTour(){toured=true;persist();}
+    /** Nível do Pisco pela leitura acumulada, com o dia em curso. */
+    synchronized int level(){return Levels.level(b.journal.totalRead(b.learned()));}
+    synchronized void skin(int color){
+        if(!Levels.unlocked(color,level()))return;
+        skin=color;tint=Levels.COLORS[color];persist();
+    }
+    /** Marca o card de um nível como revelado. Nunca passa do nível alcançado nem volta atrás. */
+    synchronized void sawLevel(int shown){int now=Math.min(shown,level());if(now>seenLevel){seenLevel=now;persist();}}
 
     synchronized void choose(boolean earn,Set<String> ids){
         today();
