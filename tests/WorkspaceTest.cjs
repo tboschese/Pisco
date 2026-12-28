@@ -38,4 +38,14 @@ assert.match(bundle,/-storepass:file "\$PASS"/);
 assert.doesNotMatch(bundle,/pass:android|-storepass \S|--ks-pass/);
 assert.match(read("dev.sh"),/bundle\)[\s\S]*bash test\.sh\s+bash bundle\.sh/);
 assert.match(read(".gitignore"),/^\*\.p12$/m);
-console.log("Configuração do VS Code, isolamento do manifesto Dev, orientação de configuração restrita e pacote da Play OK");
+// Passeio guiado: aparece uma vez com apps escolhidos, fica salvo, fecha no Voltar e pode ser repetido.
+const tour=read("src/br/com/capi/tempo/Tour.java"),main=read("src/br/com/capi/tempo/MainActivity.java");
+assert.match(tour,/FillType\.EVEN_ODD/);
+assert.match(tour,/target\.isShown\(\)/);
+assert.match(tour,/"Pular"/);
+assert.match(main,/onWindowFocusChanged[\s\S]*!control\.toured[\s\S]*hasWindowFocus\(\)/);
+assert.match(main,/!again&&\(control\.toured\|\|!control\.onboarded\|\|!control\.hasApps\(\)\)/);
+assert.match(main,/onBackPressed\(\)\{\s*if\(tour!=null\)\{tour\.finish\(\);return;\}/);
+assert.match(read("src/br/com/capi/tempo/Control.java"),/putBoolean\("toured",toured\)/);
+assert.match(read("src/br/com/capi/tempo/QuickPanel.java"),/"Ver o passeio"[\s\S]*host\.tour\(true\)/);
+console.log("Configuração do VS Code, isolamento do manifesto Dev, orientação de configuração restrita, pacote da Play e passeio guiado OK");

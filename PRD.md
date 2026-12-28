@@ -34,6 +34,8 @@ A medição externa usa o tempo do app em primeiro plano com tela interativa e d
 
 **Conhecer.** No primeiro uso, uma apresentação de três passos pede o nome, mostra a troca de 10 min de leitura por 30 min de saldo e deixa escolher os minutos iniciais entre 10, 15, 20 e 30. A pessoa pode pular. O botão final leva à seleção de apps.
 
+**Passear.** Com os apps escolhidos, a tela inicial escurece uma vez e um foco ilumina um elemento por vez: saldo, apps que rendem, apps que gastam, jornada e o botão do controle. Cada parada tem um balão de duas frases, **Próximo** e **Pular**. Tocar em qualquer ponto avança. O passeio não aparece sobre a seleção de apps nem sobre os acessos, e pode ser repetido em **Ajustes**.
+
 **Configurar.** A tela inicial também explica a troca em três passos e oferece **Encontrar meus apps**. O Pisco lê a lista de apps instalados e propõe os dois grupos já marcados. Leitores conhecidos, como Kindle, Play Livros, Kobo e leitores de PDF, entram em **Rendem pontos**. Redes sociais, vídeos, streaming e jogos entram em **Gastam saldo**. Mensagens, telefone, chamadas de vídeo, fotos e música nunca são sugeridos. A pessoa desmarca o que quiser e confirma. Nada é salvo antes disso. Um leitor ausente tem atalho para a loja. Depois, cada grupo continua editável pela busca completa.
 
 **Ativar.** Uma tela guiada apresenta um acesso por vez: dados de uso, sobreposição e, a partir do Android 13, a notificação opcional. Cada passo diz para que serve, o que o Pisco não faz e o que tocar na tela do Android. O estado de cada acesso é lido do sistema. Ao conceder, o Pisco tenta voltar sozinho para o passo seguinte. Se a pessoa voltar sem conceder, o passo avisa que ainda falta ativar. Com os dois acessos obrigatórios, a pessoa confirma **Iniciar controle**. Se desistir ou pausar, a contagem deve ficar parada. A notificação oferece acesso rápido para pausar.
@@ -95,6 +97,7 @@ Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações 
 | R16 | Ler 10 min hoje depois de dois dias seguidos com a meta | Sequência passa de 2 para 3 e a conquista de três seguidos abre. O saldo segue a regra do nível |
 | R17 | Abrir o Pisco com dados limpos | A apresentação aparece uma vez. Pular ou concluir não a mostra de novo. Voltar no primeiro passo sai do app sem pular |
 | R18 | Instalar por arquivo no Android 15 ou posterior e abrir o acesso ao uso | A chave aparece cinza. Ao voltar, o Pisco explica a configuração restrita e abre a página do app para liberar. Depois de liberar, o acesso é concedido e o passo conclui |
+| R19 | Concluir a escolha dos apps e os acessos pela primeira vez | O passeio aparece sobre a tela inicial, com o foco no saldo. Próximo percorre os elementos visíveis e rola a tela até cada um. Pular, Entendi ou Voltar encerram e ele não volta sozinho. Ajustes → Ver o passeio repete |
 
 Os critérios descrevem o comportamento esperado. O registro do que foi efetivamente testado está em `docs/VALIDACAO.md`.
 

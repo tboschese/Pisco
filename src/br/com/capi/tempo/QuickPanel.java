@@ -24,7 +24,8 @@ final class QuickPanel extends ScrollView {
     private final View[] steps=new View[Budget.RATIOS.length];
     private final Button start;
     private final ProgressBar meter;
-    private final LinearLayout launchers,intro,groups,ladderStrip;
+    private final LinearLayout launchers,intro,groups,ladderStrip,balance;
+    private final LinearLayout[] groupCards=new LinearLayout[2];
     private final Eyes eyes;
     private boolean fetching;
     private long lastBonus=-1, lastSpent=-1, lastProgress=-1,lastDay=-1;
@@ -95,7 +96,7 @@ final class QuickPanel extends ScrollView {
         groupIcons[i]=add(card,box(true),9);groupIcons[i].setMinimumHeight(dp(30));
         groupText[i]=add(card,text("",13,MUTED,false),8);
         groupText[i].setMinLines(2);groupText[i].setMaxLines(2);groupText[i].setEllipsize(TextUtils.TruncateAt.END);
-        card.setOnClickListener(v->choose(earn));return card;
+        card.setOnClickListener(v->choose(earn));return groupCards[i]=card;
     }
     private void icons(LinearLayout strip,Set<String> ids){
         strip.removeAllViews();
@@ -127,7 +128,7 @@ final class QuickPanel extends ScrollView {
         brand.addView(action("Ajustes",PAPER,PURPLE,v->options()));
         hello=add(body,text("",15,MUTED,false),0);
 
-        LinearLayout card=add(body,box(false),14);
+        LinearLayout card=balance=add(body,box(false),14);
         surface(card,INK,28);card.setPadding(dp(20),dp(18),dp(18),dp(18));
         LinearLayout top=add(card,box(true),0);
         LinearLayout left=box(false);fill(top,left,0);
@@ -267,6 +268,18 @@ final class QuickPanel extends ScrollView {
                 });
             }
         }
+    }
+    /** Passeio guiado: um foco por elemento visível da tela inicial. */
+    Tour tour(Runnable done){
+        Tour t=new Tour(this,done);
+        boolean any=data.hasApps(),on=data.enabled();
+        t.add(balance,"Seu saldo de hoje","É o tempo que resta nos apps de distração. Ele cresce quando você lê e renova à meia-noite.",28);
+        t.add(groupCards[0],"Onde você ganha","Usar estes apps rende pontos, e cada ponto libera 1 minuto. Toque no cartão para mudar a lista.",22);
+        t.add(groupCards[1],"Onde você gasta","Estes apps dividem o mesmo saldo. Mensagens, mapas e o resto do celular ficam livres.",22);
+        t.add(ladderStrip,"Sua jornada","Nível, sequência de dias e a meta de 10 min de leitura. No plano automático, a recompensa diminui um pouco a cada 7 dias.",20);
+        t.add(start,on?"Pause quando quiser":"Comece por aqui",on?"O controle está ativo. Este botão pausa a contagem, e ela volta com um toque."
+            :any?"Toque neste botão para o Pisco começar a contar o tempo.":"Toque neste botão para o Pisco sugerir os seus apps.",18);
+        return t;
     }
     /** Primeiro uso: lê os apps instalados e abre a seleção já sugerida. */
     void autoSetup(){
@@ -554,6 +567,11 @@ final class QuickPanel extends ScrollView {
         add(books,text("Leitor do Pisco",17,INK,true),0);
         add(books,text("Os apps escolhidos pontuam pelo tempo de uso. Os PDFs do leitor interno mantêm o desafio por capítulo.",13,MUTED,false),3);
         add(books,action("Meus PDFs no Pisco",LILAC,INK,v->{page.dlg.dismiss();host.full("library");}),12);
+
+        LinearLayout help=card(page.rows,PAPER,10);
+        add(help,text("Passeio pela tela inicial",17,INK,true),0);
+        add(help,text("Mostra de novo o que é cada parte da tela.",13,MUTED,false),3);
+        add(help,action("Ver o passeio",LILAC,INK,v->{page.dlg.dismiss();host.tour(true);}),12);
 
         page.primary(this,"Salvar",v->{
             int m;try{m=Integer.parseInt(minutes.getText().toString());}catch(Exception e){m=-1;}

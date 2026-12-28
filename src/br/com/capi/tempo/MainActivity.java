@@ -129,6 +129,27 @@ public final class MainActivity extends Activity {
             picker.onReceiveValue(uri!=null&&"content".equals(uri.getScheme())?new Uri[]{uri}:null);picker=null;
         }
     }
+    private Tour tour;
+    /** Quando a tela inicial volta ao foco com os apps escolhidos, o passeio aparece uma vez. */
+    @Override public void onWindowFocusChanged(boolean focused){
+        super.onWindowFocusChanged(focused);
+        // A espera cobre a troca entre dois diálogos, quando o foco passa pela tela inicial por um instante.
+        if(focused&&!control.toured)ui.postDelayed(()->{if(hasWindowFocus())tour(false);},450);
+    }
+    /** Passeio guiado pela tela inicial. Com again, repete a pedido da pessoa. */
+    void tour(boolean again){
+        if(tour!=null||isFinishing()||isDestroyed()||view!=null||loader!=null)return;
+        if(!again&&(control.toured||!control.onboarded||!control.hasApps()))return;
+        final View decor=getWindow().getDecorView();
+        final int flags=decor.getSystemUiVisibility();
+        tour=panel.tour(()->{
+            tour=null;control.finishTour();
+            decor.setSystemUiVisibility(flags);panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        });
+        // Ícones claros nas barras do sistema enquanto a tela está escura. O leitor de tela fica só no balão.
+        decor.setSystemUiVisibility(0);panel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        tour.show();
+    }
     private Setup setup;
     private Runnable watch;
     /** Abre a tela do Android e observa o acesso. Ao ser concedido, tenta trazer o Pisco de volta. */
@@ -235,6 +256,7 @@ public final class MainActivity extends Activity {
     };
     @Override protected void onPause(){ui.removeCallbacks(pulse);if(view!=null)view.onPause();super.onPause();}
     @Override public void onBackPressed(){
+        if(tour!=null){tour.finish();return;}
         if(loader!=null){closeFull(false);return;}
         if(view==null){moveTaskToBack(true);return;}
         final WebView original=view;

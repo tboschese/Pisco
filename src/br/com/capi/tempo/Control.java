@@ -23,7 +23,7 @@ final class Control {
     private long saved,changed;
     private String observed="";
     /** wanted guarda a intenção da pessoa. Só uma pausa explícita desliga. */
-    volatile boolean connected,pet,voice,wanted,onboarded;
+    volatile boolean connected,pet,voice,wanted,onboarded,toured;
     /** Nome do perfil, guardado só no aparelho. */
     volatile String profileName="";
     private Control(Context context){
@@ -48,6 +48,7 @@ final class Control {
         if(!migrated)b.setBase(15*Budget.MIN);
         profileName=prefs.getString("profileName","");
         onboarded=prefs.getBoolean("onboarded",false)||!b.selected.isEmpty()||!b.earning.isEmpty();
+        toured=prefs.getBoolean("toured",false);
         try{
             JSONObject map=new JSONObject(prefs.getString("names","{}"));
             Map<String,String> savedLabels=new HashMap<>();
@@ -72,7 +73,7 @@ final class Control {
             .putLong("appBonus",b.appBonus).putLong("progress100",b.progress).putLong("excess",b.excess)
             .putLong("planStart",b.start).putInt("levelMode",b.mode)
             .putBoolean("pet",pet).putBoolean("voice",voice).putBoolean("wanted",wanted)
-            .putBoolean("onboarded",onboarded).putString("profileName",profileName).remove("profileAccount")
+            .putBoolean("onboarded",onboarded).putBoolean("toured",toured).putString("profileName",profileName).remove("profileAccount")
             .putString("journal",b.journal.save())
             .putStringSet("selected",new HashSet<>(b.selected)).putStringSet("credited",new HashSet<>(b.credited))
             .putStringSet("earning",new HashSet<>(b.earning)).putString("names",new JSONObject(chosenNames).toString())
@@ -149,6 +150,7 @@ final class Control {
         profileName=clean.length()>24?clean.substring(0,24):clean;persist();
     }
     synchronized void finishOnboarding(){onboarded=true;persist();}
+    synchronized void finishTour(){toured=true;persist();}
 
     synchronized void choose(boolean earn,Set<String> ids){
         today();

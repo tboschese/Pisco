@@ -22,6 +22,7 @@ O caminho comum das classes é `src/br/com/capi/tempo/`.
 | `Budget.java` | Regras de saldo em Java puro, sem relógio ou API do Android. Recebe a data e os intervalos como argumentos |
 | `Journal.java` | Histórico em Java puro: meta diária, sequência, totais, semana e conquistas. `Budget.rollover` arquiva o dia antes de zerar |
 | `Onboarding.java` | Apresentação do primeiro uso em três passos. Termina em `QuickPanel.autoSetup` |
+| `Tour.java` | Passeio guiado sobre a tela inicial. Entra na janela da atividade, desenha a área escura com um recorte no elemento em foco e rola o painel até ele. `MainActivity.onWindowFocusChanged` abre uma vez, com apps escolhidos e sem diálogo na frente. `QuickPanel.tour` define as paradas e pula as ocultas |
 | `UsageTracker.java` | Ordenação, estado de tela e atividade, corte temporal e distribuição de intervalos |
 | `Control.java` | Objeto único no processo. Sincroniza a contabilidade, controla a configuração e salva em `SharedPreferences` |
 | `FocusService.java` | Observa o primeiro plano, publica a notificação e controla a janela de pausa |
@@ -94,7 +95,7 @@ A pausa usa `TYPE_APPLICATION_OVERLAY`. A partir do Android 11 a janela cobre ta
 |---|---|
 | Preferências `control` | `day`, `exchangeBase`, `bonus`, `appBonus`, `progress100`, `excess`, `planStart`, `levelMode` |
 | Mesmas preferências | Grupos `selected` e `earning`, identificadores `credited`, nomes `names` e totais por pacote `usage` e `reading` |
-| Preferências de interface | `pet`, `voice`, `left`, `y`, `notificationAsked`, `wanted` e `onboarded` |
+| Preferências de interface | `pet`, `voice`, `left`, `y`, `notificationAsked`, `wanted`, `onboarded` e `toured` |
 | Perfil e histórico | `profileName` e `journal`, um texto `v1` com totais, sequência em curso e até 35 dias |
 | WebView | `localStorage` na chave `capi-v1` e IndexedDB `capi-livros` |
 
