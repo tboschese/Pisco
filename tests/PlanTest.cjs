@@ -1,0 +1,17 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const text=fs.readFileSync('assets/app.js','utf8');
+const schedule=text.slice(text.indexOf('const week='),text.indexOf('const left='));
+const plan={start:111,first:20,drop:5,min:5};
+const reward=(days)=>vm.runInNewContext(schedule+'\nprice()', {currentDay:()=>111+days,S:{plan}});
+assert.deepEqual([-1,0,6,7,13,14,20,21,28,365].map(reward),[20,20,20,15,15,10,10,5,5,5]);
+Object.assign(plan,{first:18,min:6,drop:5});
+assert.deepEqual([0,7,14,21,28].map(reward),[18,13,8,6,6]);
+const rules=require('../assets/rules.js');
+let t=new Date();t.setHours(11,0,0,0);
+let path=Array.from({length:121},(_,i)=>({t:+t+i*5000,lat:-22+0.00008*i,lon:-42}));
+const source=rules.spans(path,+t+650000);
+assert.equal(rules.seconds(source.concat(source)),600);
+assert.equal(rules.seconds(rules.spans(path.map(x=>({...x,lat:-22})),+t+650000)),0);
+let q=rules.question('Na primeira esquina um menino curioso encontrou uma caixa de madeira e um mapa dobrado.');
+assert(q.choices.includes(q.ans));
+console.log('Plano, piso, duração, exclusão de duplicatas e pergunta OK');

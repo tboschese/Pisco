@@ -1,0 +1,18 @@
+# Próximas entregas
+
+A ordem abaixo é uma proposta para o próximo ciclo. Itens em aberto não devem ser apresentados como funções concluídas.
+
+| ID | Entrega | Critério de conclusão |
+|---|---|---|
+| P0-01 | Instalar no Samsung e diagnosticar o erro genérico | Registrar o resultado de `bash dev.sh install`, código de falha ou abertura do Pisco Dev. Separar o resultado da variante Dev do APK anteriormente enviado |
+| P0-02 | Investigar perda de contagem após atraso | Reproduzir com eventos atrasados e pausa superior a 30 s. Validar recuperação sem crédito em tela bloqueada, sem dupla contagem e sem inventar tempo desconhecido |
+| P0-03 | Validar a troca de tempo no aparelho | Testar Kindle e um leitor de PDF, dois apps de consumo, pausa ao esgotar saldo e retorno à leitura |
+| P1-01 | Atualizar Meu dia ao voltar com o diálogo aberto | Mostrar o mesmo saldo do painel sem ter que fechar e reabrir a janela. Evitar divergência de 1 s por arredondamento |
+| P1-02 | Verificar exercícios e leitura interna | Validar sensores no WebView, pergunta de PDF e comportamento de treino duplicado entre métodos |
+| P1-03 | Tornar o estado do serviço inequívoco | Feito no emulador: acesso revogado aparece na tela inicial e o controle retoma ao reabrir o Pisco. Falta voltar sozinho depois de reiniciar o aparelho, sem abrir o app, e validar no Samsung |
+| P1-04 | Validar a configuração guiada no Samsung | Conferir se o atalho abre a página do Pisco em cada acesso, se a volta automática funciona na One UI e se os textos batem com os nomes das telas |
+| P1-05 | Ajustar as sugestões automáticas com apps reais | Conferir no aparelho o que entra em cada grupo. Corrigir a lista de apps livres e os pacotes conhecidos conforme os erros observados |
+| P2-01 | Avaliar a curva de incentivos | Comparar distrações e leitura durante o piloto. Só alterar os níveis ou criar um teto após avaliar o uso |
+| P2-02 | Definir publicação e continuidade da assinatura | Decidir o identificador e a guarda da chave de distribuição antes de lançar uma versão de uso contínuo |
+
+O primeiro trabalho pode terminar com um diagnóstico verificável. Não há evidência suficiente para atribuir a falha anterior ao aparelho, ao instalador ou à assinatura.

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 350" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="apricot" x1="0" y1="0" x2="0" y2="1">
+   <stop stop-color="#ffcd9c"/><stop offset=".47" stop-color="#ffe3ae"/><stop offset=".80" stop-color="#fff0bf"/>
+  </linearGradient>
+  <radialGradient id="glow"><stop stop-color="#fff9c6"/><stop offset="1" stop-color="#fff8bb" stop-opacity="0"/></radialGradient>
+  <path id="spark" d="M0-11Q1-1 9 0Q1 1 0 11Q-1 1-9 0Q-1-1 0-11Z" fill="#fffaf0"/>
+  <path id="fir" d="M-2 0v-14l-18 4 12-17-9 3 10-17-6 3 11-23 2-12 3 12 10 23-6-3 10 17-9-3 12 17-18-4V0Z"/>
+ </defs>
+ <rect width="800" height="350" fill="url(#apricot)"/>
+ <circle cx="716" cy="83" r="120" fill="url(#glow)"/>
+ <circle cx="716" cy="83" r="47" fill="#fff8db"/>
+ <g fill="#fff7de" opacity=".85">
+  <path d="M374 101q8-18 33-15c6-39 60-35 64 1q22-2 28 14Z"/>
+  <path d="M664 107q21-7 46-6 7-11 25-10 21-27 50-3 14-1 20 1v18Z"/>
+ </g>
+ <g fill="none" stroke="#81493e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M513 55q12-2 18 9 3-13 16-16m8-10q7-2 12 5 2-8 10-10"/>
+ </g>
+ <use href="#spark" x="475" y="161"/><use href="#spark" x="644" y="42"/><use href="#spark" x="744" y="159"/>
+ <path fill="#f8b681" d="M0 290Q205 228 327 257C427 224 472 142 567 190S729 159 800 138V350H0Z"/>
+ <path fill="#e88f68" d="M0 270Q155 170 295 210C446 142 550 304 694 229L800 169V350H0Z"/>
+ <path fill="#ae6358" d="M0 266Q208 184 439 276C629 333 670 226 800 217V350H0Z"/>
+ <path fill="#835061" d="M0 235Q155 179 410 252Q617 333 800 274V350H0Z"/>
+ <g fill="#55364f">
+  <use href="#fir" transform="translate(709 321) scale(.60)"/>
+  <use href="#fir" transform="translate(741 305) scale(1.05)"/>
+  <use href="#fir" transform="translate(767 289) scale(.78)"/>
+  <use href="#fir" transform="translate(789 280) scale(1.52)"/>
+  <use href="#fir" transform="translate(487 345) scale(.93)"/>
+  <use href="#fir" transform="translate(521 350) scale(1.28)"/>
+  <use href="#fir" transform="translate(550 360) scale(.87)"/>
+  <path d="M0 306Q170 255 400 307T800 260V350H0Z"/>
+ </g>
+</svg>

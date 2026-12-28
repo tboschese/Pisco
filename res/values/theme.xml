@@ -1,0 +1,11 @@
+<resources>
+ <color name="cream">#FFEDC5</color>
+ <style name="Theme" parent="android:style/Theme.Material.Light.NoActionBar">
+ <item name="android:windowLightStatusBar">true</item>
+ <item name="android:windowLightNavigationBar">true</item>
+ <item name="android:windowBackground">#FFF4DF</item>
+ <item name="android:statusBarColor">#FFF4DF</item>
+ <item name="android:navigationBarColor">#FFF4DF</item>
+ <item name="android:colorAccent">#6743B5</item>
+ </style>
+</resources>

@@ -1,0 +1,100 @@
+# Pisco · Requisitos de produto
+
+**Versão de referência 0.4.0 · Android · 27 de dezembro de 2026**
+
+## 1. Qual comportamento queremos mudar?
+
+A pessoa pega o celular sem pensar e abre um app de distração várias vezes ao dia. Também quer retomar um livro, mas abrir o leitor exige uma decisão consciente. O Pisco oferece uma troca simples no momento em que o tempo disponível acaba. Um pouco de leitura libera mais tempo nos apps que a própria pessoa decidiu limitar.
+
+O produto terá funcionado se, ao longo das semanas, a pessoa abrir menos vezes esses apps por impulso, conseguir passar mais dias lendo e precisar de menos recompensa para manter a rotina. Uma sessão longa com o leitor aberto, sozinha, diz pouco sobre esse resultado.
+
+### Um dia com o Pisco
+
+Uma pessoa escolhe Kindle e um leitor de PDF para ganhar pontos. Escolhe Instagram e YouTube para gastar. Pela manhã, usa 8 dos 15 minutos iniciais no Instagram. Lê por 10 minutos no Kindle no nível 1 e soma 30. Agora tem 37 minutos para dividir. Se assistir a 12 minutos de vídeo, sobram 25 para qualquer um dos dois apps. Mapas e telefone ficam livres.
+
+## 2. Decisões e hipóteses
+
+| Tema | Escolha | Situação |
+|---|---|---|
+| Aplicativos | O Pisco sugere os dois grupos a partir dos apps instalados. A pessoa confirma e pode mudar | Implementado, validar no aparelho |
+| Unidade | Um ponto libera um minuto no saldo compartilhado | Implementado |
+| Início do dia | 15 minutos, ajustáveis | Definido pelo usuário |
+| Primeiro nível | 10 minutos em app de ganho liberam 30 minutos | Definido pelo usuário |
+| Progressão | Reduzir a recompensa gradualmente ao longo das semanas | Definido pelo usuário |
+| Níveis seguintes | Liberar 25, 20 e 15 minutos. Permitir fixar um nível | Padrões implementados para validar |
+| Motivação | Olhos do Pisco na lateral, com consulta por toque e fala opcional | Implementado, validar no aparelho |
+| Exercícios e livros internos | Formas adicionais de ganhar tempo | Implementadas, validação física pendente |
+
+A medição externa usa o tempo do app em primeiro plano com tela interativa e desbloqueada. Menus e páginas paradas entram nessa conta. O Pisco não acessa a conta da Amazon, não examina o conteúdo de outras telas e não comprova atenção ou compreensão.
+
+## 3. Experiência principal
+
+**Configurar.** No primeiro uso, a tela inicial explica a troca em três passos e oferece **Encontrar meus apps**. O Pisco lê a lista de apps instalados e propõe os dois grupos já marcados. Leitores conhecidos, como Kindle, Play Livros, Kobo e leitores de PDF, entram em **Rendem pontos**. Redes sociais, vídeos, streaming e jogos entram em **Gastam saldo**. Mensagens, telefone, chamadas de vídeo, fotos e música nunca são sugeridos. A pessoa desmarca o que quiser e confirma. Nada é salvo antes disso. Um leitor ausente tem atalho para a loja. Depois, cada grupo continua editável pela busca completa.
+
+**Ativar.** Uma tela guiada apresenta um acesso por vez: dados de uso, sobreposição e, a partir do Android 13, a notificação opcional. Cada passo diz para que serve, o que o Pisco não faz e o que tocar na tela do Android. O estado de cada acesso é lido do sistema. Ao conceder, o Pisco tenta voltar sozinho para o passo seguinte. Se a pessoa voltar sem conceder, o passo avisa que ainda falta ativar. Com os dois acessos obrigatórios, a pessoa confirma **Iniciar controle**. Se desistir ou pausar, a contagem deve ficar parada. A notificação oferece acesso rápido para pausar.
+
+**Retomar.** Só uma pausa pedida pela pessoa desliga o controle. Se o processo for encerrado, o Pisco retoma a contagem na próxima abertura. Se o Android revogar um acesso, a tela inicial mostra **Falta um acesso** e leva de volta à configuração.
+
+**Ganhar.** A pessoa abre o leitor diretamente ou usa **Ganhar agora**. Os pontos entram um a um conforme o tempo passa. No primeiro nível, bastam 20 segundos para o primeiro ponto. O usuário pode continuar em outro leitor sem perder o progresso diário.
+
+**Gastar.** O saldo cai durante o uso de qualquer app de gasto. O toque no personagem opcional mostra quanto resta. Na tela inicial, tocar no saldo abre **Meu dia**, com o tempo por app e os ganhos adicionais.
+
+**Quando o saldo acaba.** O Pisco cobre o app de gasto com uma tela de pausa em tela cheia, com os olhos sonolentos e o nome do app pausado. Mostra quanto falta para o próximo ponto e oferece acesso a um app de ganho quando disponível. O usuário também pode abrir o Pisco, voltar ao início ou pausar o controle. O Android e alguns aplicativos podem limitar essa sobreposição.
+
+## 4. Regras de incentivo
+
+| Nível | Período automático | Para liberar 1 min | Ganho em 10 min | Saldo após 10 min sem gastos |
+|---|---|---:|---:|---:|
+| 1 | Dias 1 a 7 | 20 s | 30 min | 45 min |
+| 2 | Dias 8 a 14 | 24 s | 25 min | 40 min |
+| 3 | Dias 15 a 21 | 30 s | 20 min | 35 min |
+| 4 | A partir do dia 22 | 40 s | 15 min | 30 min |
+
+O dia 1 é a data local da primeira ativação com um app de ganho. A contagem segue dias de calendário. Fixar um nível preserva os ganhos anteriores. Voltar ao modo automático aplica a semana corrente. O plano permanece no quarto nível depois de alcançá-lo.
+
+Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações diárias. Os apps escolhidos, ajustes e o plano permanecem. Um app só pode pertencer a um grupo por vez. Editar a lista não restitui minutos gastos.
+
+### Atividades opcionais
+
+- **Exercícios.** O padrão é 5 minutos por 10 minutos válidos em GPX ou TCX de hoje, ou por 1.000 passos contados com a tela do recurso ativa. Os dois métodos podem representar o mesmo treino. A orientação atual é usar apenas um por atividade.
+- **Leitor interno.** A estante abre PDFs locais e um conto de exemplo. O desafio interno avalia tempo mínimo e uma pergunta sobre o texto. A recompensa própria começa em 20 pontos e cai 5 por semana até 5. Um trecho já recompensado não deve pontuar novamente.
+- **Leitores externos.** Basta usar o app escolhido com o controle ativo. Não é necessário subir o livro, responder a um quiz, fornecer credenciais ou marcar um capítulo.
+
+## 5. Critérios de aceite
+
+| ID | Ação ou condição | Resultado observável |
+|---|---|---|
+| R01 | Primeira abertura com dados limpos | Saldo de 15 minutos, nível 1, controle parado e mascote lateral desativado |
+| R02 | Buscar “PDF” e escolher um leitor instalado | Sugestões pertinentes e seleção salva. O mesmo app fica indisponível no grupo oposto |
+| R03 | Recusar acesso de uso ou sobreposição | A contagem não começa. O usuário consegue retomar a configuração |
+| R04 | Usar dois apps de ganho por 10 s cada, no nível 1 | Somar 1 ponto. Completar 10 min no total gera 30 pontos |
+| R05 | Consumir 8 min em A e 7 min em B, com base de 15 e sem ganhos | Saldo zero para A e B. Apps neutros e leitores continuam acessíveis |
+| R06 | Zerar e usar leitor por 20 s, nível 1, sem fração pendente | Liberar 1 minuto para qualquer app de gasto |
+| R07 | Bloquear a tela ou pausar o controle | Não computar o intervalo inativo. Validar a retomada no aparelho |
+| R08 | Virar o dia 7 para o dia 8 em automático | Renovar a base e exibir 25 pontos por 10 min. No modo fixo, manter a taxa escolhida |
+| R09 | Desativar o mascote e continuar monitorando | Não mostrar os olhos. O saldo continua funcionando e a pausa ainda aparece ao zerar |
+| R10 | Tocar no mascote com voz disponível | Mostrar saldo e pronunciá-lo quando a fala estiver habilitada. Sem voz local, manter a resposta visual |
+| R11 | Importar duas vezes os mesmos intervalos de treino | Cada intervalo válido conta uma vez. Confirmar o crédito no saldo compartilhado |
+| R12 | Verificar o histórico do dia | Identificar a origem dos pontos e quais apps consumiram tempo, com unidades claras |
+| R13 | Tocar em Encontrar meus apps com um leitor, uma rede social e um mensageiro instalados | Leitor marcado em Rendem pontos, rede social em Gastam saldo e mensageiro fora da lista. Nada é salvo até confirmar |
+| R14 | Revogar o acesso ao uso com o controle ativo | A contagem para. A tela inicial indica o acesso que falta. Ao conceder de novo, o controle volta sem refazer a seleção |
+| R15 | Encerrar o processo com o controle ativo e reabrir o Pisco | O controle volta sozinho. Depois de uma pausa pedida pela pessoa, continua pausado |
+
+Os critérios descrevem o comportamento esperado. O registro do que foi efetivamente testado está em `docs/VALIDACAO.md`.
+
+## 6. Como avaliar o piloto
+
+A hipótese que mais vale testar é se a recompensa de 3 para 1 ajuda a iniciar a leitura sem aumentar o tempo gasto em distrações. Um limite de saldo acumulado continua em aberto. Na versão atual, 30 minutos de leitura no primeiro nível permitem 90 minutos adicionais.
+
+| Pergunta | Medida proposta | Como obter no piloto |
+|---|---|---|
+| O impulso diminuiu? | Aberturas diárias dos apps de gasto | Usar os dados disponíveis no aparelho ou registro manual. A 0.4.0 não soma aberturas |
+| A leitura virou rotina? | Dias com pelo menos 10 min de uso de leitores por semana | Registrar o total por leitor em Meu dia, antes da virada |
+| O uso caiu? | Minutos diários de gasto e tempo total de tela | Comparar uma semana de referência e as quatro semanas do plano |
+| A troca parece justa? | Períodos sem crédito, débitos incorretos e pausas indesejadas | Anotar o horário e a ação, sem registrar o conteúdo do leitor |
+
+Essas medições são propostas para um piloto. A versão atual não envia telemetria nem mantém uma série semanal completa. Caso aumentem as aberturas ou o tempo total de uso, rever o incentivo antes de adicionar mais recompensas.
+
+## 7. Limites desta versão
+
+Ficam fora da entrega atual a biblioteca sincronizada do Kindle, a comprovação de leitura externa, o bloqueio inviolável, a sincronização em nuvem, o histórico semanal consolidado, a integração automática com plataformas de saúde e a versão para iOS. A prioridade é concluir a validação da instalação e da medição no Samsung.

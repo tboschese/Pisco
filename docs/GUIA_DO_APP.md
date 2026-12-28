@@ -1,0 +1,45 @@
+# Pisco para Android · 0.4.0
+
+Escolha onde ganhar pontos e onde gastá-los. Todo dia começa com 15 minutos livres para dividir entre os apps de gasto. Cada ponto ganho acrescenta um minuto. No nível 1, dez minutos no Kindle acrescentam 30 minutos. Se ainda não houve gasto, o saldo chega a 45 minutos.
+
+## Como começar
+
+1. Extraia o instalador e abra Pisco-0.4.0.apk. Se o instalador apresentar um alerta de segurança, confira a mensagem. O ZIP do código é separado. O projeto usa o identificador e o certificado de teste da versão 0.3.1.
+2. Toque em **Rendem pontos**. Selecione os aplicativos que você deseja incentivar. O Pisco sugere Kindle, Google Play Livros, Adobe Acrobat Reader, Librera e Xodo. Os leitores instalados aparecem destacados. Os cartões de loja abrem a Play Store ou o navegador. Depois de instalar um leitor, reabra a lista para selecioná-lo. A busca aceita nomes e PDF.
+3. Em **Gastam saldo**, marque os aplicativos em que quer limitar o tempo. Para mudar um app de grupo, retire-o do primeiro, salve e marque-o no outro. Os apps que ficam de fora não consomem nem rendem pontos. O Pisco exclui da lista diversos serviços essenciais, como o app de telefone padrão e as configurações.
+4. Toque em **Iniciar controle**. Leia a explicação antes de conceder **Acesso aos dados de uso** e **Aparecer sobre outros apps**. Após cada ajuste, volte ao Pisco e confirme o início. A notificação permite acompanhar e pausar o controle. É possível pausar na tela inicial do Pisco a qualquer momento.
+5. Leia no aplicativo escolhido. Não é preciso enviar arquivos, conectar sua conta ou responder a perguntas para receber pontos pelo uso de outro app. O Pisco mede o tempo em primeiro plano com a tela ligada e desbloqueada. Esse tempo inclui menus e páginas paradas. Ele não verifica sua atenção, o conteúdo ou a compreensão. Escolher o navegador também contará o tempo em outros sites.
+6. Toque no saldo ou em **Meu dia** para ver como o tempo foi distribuído. Quando o saldo acaba, uma tela de pausa oferece um atalho para um app que rende pontos. O saldo é o mesmo para todos os apps de gasto. Os demais continuam disponíveis.
+
+## Níveis de recompensa
+
+| Nível | Tempo para ganhar 1 ponto | Pontos em 10 min | Saldo com os 15 min iniciais e sem gastos |
+| --- | --- | --- | --- |
+| 1 | 20 s | 30 | 45 min |
+| 2 | 24 s | 25 | 40 min |
+| 3 | 30 s | 20 | 35 min |
+| 4 | 40 s | 15 | 30 min |
+
+Toque no nível na tela inicial para escolher entre o plano semanal e um nível fixo. O modo automático começa no nível 1 quando o controle é ativado com um app de ganho. Ele muda a cada sete dias de calendário local e permanece no nível 4 ao chegar lá. O calendário continua correndo no modo manual. Voltar ao modo automático aplica o nível correspondente à data atual. As mudanças preservam os pontos já conquistados e o progresso parcial.
+
+Os segundos de apps de ganho diferentes se acumulam. Cada ponto completo libera um minuto imediatamente. À meia-noite local, os pontos, as frações e o consumo do dia são zerados. As escolhas e o nível são mantidos. Retirar um app de um grupo não apaga o consumo ou os ganhos anteriores daquele dia. Em **Ajustes**, é possível alterar a base diária (0 a 1.440 minutos), ativar os olhos do Pisco na lateral e escolher se ele fala o saldo ao ser tocado. A fala precisa de uma voz local em português.
+
+A atualização da versão 0.3.1 preserva os apps de gasto, o acervo e os ganhos registrados. Na primeira abertura da versão 0.4.0, o valor inicial passa a ser 15 minutos. O controle requer uma nova ativação.
+
+## Outras atividades
+
+Os exercícios continuam no botão **Exercícios**. Importe um GPX ou TCX de hoje ou use o contador de passos com o app aberto. O padrão é de 5 pontos por 10 minutos de treino registrado ou 1.000 passos. Use uma única forma de pontuar a mesma atividade. Os sensores variam por aparelho.
+
+O leitor interno anterior continua em **Ajustes → Meus PDFs no Pisco**. Os desafios de capítulo internos são opcionais e têm recompensa própria. O controle de outros apps, o saldo e os níveis são nativos. Somente o leitor interno e os exercícios usam o Android System WebView.
+
+## Limites e privacidade
+
+O Pisco não solicita internet, acesso à conta da Amazon nem serviço de Acessibilidade. A consulta aos eventos de uso permite identificar o app em primeiro plano. Os dados de uso são processados no aparelho. Ficam salvos os totais de tempo dos apps selecionados, as configurações e os registros de atividades. O Pisco não recebe o PDF aberto em outro aplicativo.
+
+O controle depende dos eventos enviados pelo Android. Bloqueios de tela, tela dividida e trocas rápidas podem causar pequenas diferenças. O Pisco descarta lacunas longas e não importa tempo anterior ao início do controle. A pausa é uma janela sobre o app, sem suspender o pacote. Alguns aplicativos impedem sobreposição. Após reinício do telefone, atualização ou encerramento do serviço pelo sistema, inicie o controle novamente.
+
+## Desenvolvimento
+
+Use JDK 21, Node.js 22 ou superior, zip, Android SDK Platform 36 e Build Tools 36.0.0. Configure ANDROID_HOME para a raiz do SDK. Execute bash test.sh e depois bash build.sh. A compilação cria build/Pisco.apk e usa uma chave local de teste. A chave privada dos APKs fornecidos não acompanha o projeto. Para distribuir versões próprias, mantenha uma chave de assinatura adequada.
+
+Budget.java contém o saldo e os níveis. UsageTracker.java reparte o tempo entre eventos. FocusService.java acompanha o primeiro plano. QuickPanel.java e AppPicker.java são a interface nativa. Os testes de lógica cobrem frações, níveis, exclusão mútua, transições, bloqueio, virada de dia, crédito adicional e consumo compartilhado. O leitor e os exercícios têm testes separados de lógica. O comportamento no dispositivo depende das permissões e do sistema.

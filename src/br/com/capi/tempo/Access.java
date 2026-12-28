@@ -1,0 +1,21 @@
+package br.com.capi.tempo;
+
+import android.app.AppOpsManager;
+import android.content.Context;
+import android.os.Build;
+import android.os.Process;
+import android.provider.Settings;
+
+final class Access {
+    static boolean usage(Context context) {
+        try {
+            AppOpsManager ops=context.getSystemService(AppOpsManager.class);
+            String op=AppOpsManager.OPSTR_GET_USAGE_STATS;
+            int uid=Process.myUid();
+            String p=context.getPackageName();
+            int mode=Build.VERSION.SDK_INT>=29?ops.unsafeCheckOpNoThrow(op,uid,p):ops.checkOpNoThrow(op,uid,p);
+            return mode==AppOpsManager.MODE_ALLOWED;
+        } catch(RuntimeException e){return false;}
+    }
+    static boolean ready(Context c){return usage(c)&&Settings.canDrawOverlays(c);}
+}

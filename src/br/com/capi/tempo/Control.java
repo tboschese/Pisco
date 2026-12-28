@@ -1,0 +1,168 @@
+package br.com.capi.tempo;
+
+import android.content.*;
+import android.content.pm.*;
+import android.os.SystemClock;
+import android.provider.Telephony;
+import android.telecom.TelecomManager;
+import java.util.*;
+import java.time.*;
+import org.json.*;
+
+final class Control {
+    private static Control singleton;
+    static synchronized Control get(Context c){
+        if(singleton==null)singleton=new Control(c.getApplicationContext());
+        return singleton;
+    }
+    final SharedPreferences prefs;
+    final Budget b=new Budget();
+    private final Context ctx;
+    private volatile Map<String,String> labels=Collections.emptyMap(),reasons=Collections.emptyMap();
+    private volatile Map<String,Integer> kinds=Collections.emptyMap();
+    private long saved,changed;
+    private String observed="";
+    /** wanted guarda a intenção da pessoa. Só uma pausa explícita desliga. */
+    volatile boolean connected,pet,voice,wanted;
+    private Control(Context context){
+        ctx=context;prefs=ctx.getSharedPreferences("control",0);
+        boolean migrated=prefs.contains("exchangeBase");
+        b.day=prefs.getLong("day",0);
+        b.base=prefs.getLong("exchangeBase",15*Budget.MIN);
+        b.bonus=prefs.getLong("bonus",0);b.appBonus=prefs.getLong("appBonus",0);
+        b.progress=prefs.getLong("progress100",0);b.excess=prefs.getLong("excess",0);
+        b.start=prefs.getLong("planStart",0);
+        b.mode=prefs.getInt("levelMode",0);
+        pet=prefs.getBoolean("pet",false);voice=prefs.getBoolean("voice",true);
+        wanted=prefs.getBoolean("wanted",false);
+        b.selected.addAll(prefs.getStringSet("selected",Collections.emptySet()));
+        b.earning.addAll(prefs.getStringSet("earning",Collections.emptySet()));
+        b.earning.removeAll(b.selected);
+        b.credited.addAll(prefs.getStringSet("credited",Collections.emptySet()));
+        load("usage",b.usage);load("reading",b.reading);
+        b.rollover(LocalDate.now().toEpochDay());
+        if(!migrated)b.setBase(15*Budget.MIN);
+        try{
+            JSONObject map=new JSONObject(prefs.getString("names","{}"));
+            Map<String,String> savedLabels=new HashMap<>();
+            for(Iterator<String> it=map.keys();it.hasNext();){String k=it.next();savedLabels.put(k,map.optString(k,k));}
+            labels=savedLabels;
+        }catch(JSONException ignored){}
+        persist();
+    }
+    private void load(String key,Map<String,Long> to){
+        try{
+            JSONObject obj=new JSONObject(prefs.getString(key,"{}"));
+            for(Iterator<String> it=obj.keys();it.hasNext();){String id=it.next();to.put(id,obj.getLong(id));}
+        }catch(JSONException ignored){}
+    }
+    String name(String id){return labels.getOrDefault(id,Readers.name(id,id));}
+    private void persist(){
+        saved=SystemClock.elapsedRealtime();
+        Map<String,String> chosenNames=new HashMap<>();
+        for(String id:b.selected)chosenNames.put(id,name(id));
+        for(String id:b.earning)chosenNames.put(id,name(id));
+        prefs.edit().putLong("day",b.day).putLong("exchangeBase",b.base).putLong("bonus",b.bonus)
+            .putLong("appBonus",b.appBonus).putLong("progress100",b.progress).putLong("excess",b.excess)
+            .putLong("planStart",b.start).putInt("levelMode",b.mode)
+            .putBoolean("pet",pet).putBoolean("voice",voice).putBoolean("wanted",wanted)
+            .putStringSet("selected",new HashSet<>(b.selected)).putStringSet("credited",new HashSet<>(b.credited))
+            .putStringSet("earning",new HashSet<>(b.earning)).putString("names",new JSONObject(chosenNames).toString())
+            .putString("reading",new JSONObject(b.reading).toString()).putString("usage",new JSONObject(b.usage).toString()).apply();
+    }
+    synchronized void today(){if(b.rollover(LocalDate.now().toEpochDay()))persist();}
+    synchronized void account(List<UsageTracker.Span> spans,String app){
+        if(!b.enabled)return;
+        ZonedDateTime now=ZonedDateTime.now();
+        boolean reset=b.rollover(now.toLocalDate().toEpochDay());
+        long midnight=now.toLocalDate().atStartOfDay(now.getZone()).toInstant().toEpochMilli();
+        long before=b.bonus;
+        UsageTracker.post(b,spans,midnight,changed);
+        String id=b.watches(app)?app:"";
+        if(reset||before!=b.bonus||!id.equals(observed)||(!id.isEmpty()&&SystemClock.elapsedRealtime()-saved>=5000))persist();
+        observed=id;
+    }
+    synchronized boolean selected(String id){return b.watches(id);}
+    synchronized boolean earns(String id){return b.earning.contains(id);}
+    synchronized boolean blocked(String id){return b.block(id);}
+    synchronized boolean hasApps(){return !b.selected.isEmpty()||!b.earning.isEmpty();}
+    synchronized boolean enabled(){return b.enabled;}
+    synchronized long left(){today();return b.left();}
+    synchronized boolean credit(String key,int amount){
+        today();
+        boolean earned=b.credit(key,amount);if(earned)persist();return earned;
+    }
+    // Query the launcher on a background thread. Store labels for selected apps only.
+    Map<String,String> available(){
+        PackageManager pm=ctx.getPackageManager();
+        Set<String> skip=new HashSet<>(Arrays.asList(ctx.getPackageName(),"com.android.settings","com.android.systemui",
+            "com.android.phone","com.google.android.dialer","com.android.dialer","com.samsung.android.dialer",
+            "com.android.emergency","com.android.permissioncontroller","com.google.android.permissioncontroller",
+            "com.google.android.apps.safetyhub","com.android.contacts","com.android.packageinstaller",
+            "com.google.android.packageinstaller","com.android.server.telecom","com.android.vending"));
+        try{skip.add(ctx.getSystemService(TelecomManager.class).getDefaultDialerPackage());skip.add(Telephony.Sms.getDefaultSmsPackage(ctx));}catch(Exception ignored){}
+        for(ResolveInfo ri:pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),0))skip.add(ri.activityInfo.packageName);
+        for(ResolveInfo ri:pm.queryIntentActivities(new Intent(android.provider.Settings.ACTION_SETTINGS),0))skip.add(ri.activityInfo.packageName);
+        Map<String,String> all=new HashMap<>(),why=new HashMap<>();
+        Map<String,Integer> found=new HashMap<>();
+        for(ResolveInfo ri:pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)){
+            String id=ri.activityInfo.packageName;
+            if(!skip.contains(id)&&ri.activityInfo.enabled&&ri.activityInfo.exported){
+                try{
+                    all.put(id,Readers.name(id,ri.loadLabel(pm).toString()));
+                    int category=ri.activityInfo.applicationInfo.category;
+                    found.put(id,Catalog.kind(id,category));why.put(id,Catalog.why(id,category));
+                }catch(RuntimeException ignored){}
+            }
+        }
+        kinds=found;reasons=why;
+        labels=Collections.unmodifiableMap(all);return labels;
+    }
+    int kind(String id){Integer k=kinds.get(id);return k==null?Catalog.NEUTRAL:k;}
+    String why(String id){String text=reasons.get(id);return text==null?"":text;}
+    /** Apps instalados que parecem pertencer ao grupo, em ordem alfabética. Vale após available(). */
+    List<String> suggested(boolean earn){
+        Map<String,String> names=labels;
+        List<String> ids=new ArrayList<>();
+        for(String id:names.keySet())if(kind(id)==(earn?Catalog.EARN:Catalog.SPEND))ids.add(id);
+        ids.sort((a,z)->names.get(a).compareToIgnoreCase(names.get(z)));
+        return ids;
+    }
+    synchronized void assign(Set<String> earn,Set<String> spend){
+        today();
+        if(!labels.keySet().containsAll(earn)||!labels.keySet().containsAll(spend))throw new IllegalArgumentException();
+        b.assign(earn,spend);changed=System.currentTimeMillis();
+        if(b.enabled&&!b.earning.isEmpty()&&b.start==0)b.start=b.day;
+        persist();
+    }
+    synchronized void want(boolean on){wanted=on;persist();}
+    synchronized void choose(boolean earn,Set<String> ids){
+        today();
+        if(!labels.keySet().containsAll(ids))throw new IllegalArgumentException();
+        b.choose(earn,ids);changed=System.currentTimeMillis();
+        if(b.enabled&&!b.earning.isEmpty()&&b.start==0)b.start=b.day;
+        persist();
+    }
+    synchronized void options(int minutes,boolean petOn,boolean voiceOn){
+        today();
+        if(b.base!=minutes*Budget.MIN)b.setBase(minutes*Budget.MIN);
+        pet=petOn;voice=voiceOn;
+        changed=System.currentTimeMillis();persist();
+    }
+    synchronized void level(int mode){
+        today();if(mode<0||mode>Budget.RATIOS.length)throw new IllegalArgumentException();
+        b.mode=mode;changed=System.currentTimeMillis();persist();
+    }
+    synchronized void enable(boolean on){
+        today();b.enabled=on&&hasApps();changed=System.currentTimeMillis();observed="";
+        if(b.enabled)wanted=true;
+        if(b.enabled&&!b.earning.isEmpty()&&b.start==0)b.start=b.day;
+        persist();
+    }
+    synchronized String state(){
+        today();
+        try{return new JSONObject().put("limit",b.base/Budget.MIN).put("bonus",b.bonus/Budget.MIN)
+            .put("used",b.used()/1000).put("left",b.left()/1000).toString();}
+        catch(JSONException e){return "{}";}
+    }
+}

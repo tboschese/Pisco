@@ -1,0 +1,22 @@
+package br.com.capi.tempo;
+import java.util.*;
+final class Readers {
+    static final Map<String,String> picks=new LinkedHashMap<>();
+    private static final Map<String,String> types=new HashMap<>();
+    private static void add(String id,String name,String type){picks.put(id,name);types.put(id,type);}
+    static {
+        add("com.amazon.kindle","Kindle","Livros digitais");
+        add("com.google.android.apps.books","Google Play Livros","Livros, EPUB e PDF");
+        add("com.adobe.reader","Adobe Acrobat Reader","Leitor de PDF");
+        add("com.foobnix.pdf.reader","Librera","Leitor de PDF");
+        add("com.xodo.pdf.reader","Xodo","Leitor de PDF");
+        add("com.kobobooks.android","Kobo","Livros digitais");
+        add("org.readera","ReadEra","Livros, EPUB e PDF");
+        add("com.flyersoft.moonreader","Moon+ Reader","Livros e EPUB");
+        add("com.scribd.app.reader0","Everand","Livros digitais");
+    }
+    static String type(String app){
+        String type=types.get(app);return type==null?"Leitor de PDF":type;
+    }
+    static String name(String id,String fallback){return picks.getOrDefault(id,fallback);}
+}

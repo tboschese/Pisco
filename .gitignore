@@ -1,0 +1,23 @@
+/build/
+/bin/
+/.gradle/
+/.idea/
+/.classpath
+/.project
+/.settings/
+/local.properties
+*.iml
+*.log
+*.class
+*.idsig
+*.jks
+*.p12
+*.keystore
+*.key
+*.pem
+.env
+.env.*
+.DS_Store
+# Os binários e arquivos históricos acompanham o pacote local.
+/releases/
+/historico/

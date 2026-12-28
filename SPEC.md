@@ -1,0 +1,114 @@
+# Pisco · Especificação técnica
+
+**Android 0.4.0 · versionCode 6 · minSdk 28 · targetSdk 36**
+
+O aplicativo combina um painel Java nativo com duas atividades complementares em WebView local. Não há servidor, conta ou sincronização. O app distribuído usa o pacote `br.com.capi.tempo`. A configuração do VS Code oferece também uma compilação isolada, `br.com.capi.tempo.dev`. A variante usa os mesmos fontes do aplicativo recuperado.
+
+## 1. Fluxo em tempo de execução
+
+1. `MainActivity` cria o painel. `Control.get` restaura as preferências, migra a base de tempo quando necessário e verifica a data.
+2. No primeiro uso, `AutoSetup` mostra os dois grupos já sugeridos. `Control.available` lista os aplicativos com atividade de lançamento e classifica cada um com `Catalog.kind`, a partir do pacote e de `ApplicationInfo.category`. A confirmação grava os dois grupos com `Control.assign`. `AppPicker` continua editando um grupo por vez via `Control.choose`. `Readers` fornece nomes e tipos dos leitores. Serviços essenciais e o próprio pacote estão entre as exclusões.
+3. `MainActivity.consent` abre `Setup`, que lê o estado real de cada acesso e conduz um passo por vez. `MainActivity.permission` abre a tela do Android e consulta o acesso a cada 600 ms por até 3 min. Quando ele é concedido, tenta trazer a atividade de volta. O Android pode recusar essa volta. Nesse caso `onResume` atualiza o passo. Depois da confirmação, `startMonitoring` ativa o estado e solicita o início do serviço. A notificação é pedida em Android 13 ou posterior e pode ser pulada. Com os acessos já concedidos, `MainActivity.resume` inicia direto.
+4. `FocusService` chama `startForeground` e consulta `UsageStatsManager` em uma thread de trabalho. `UsageTracker` divide a janela em intervalos de primeiro plano. `Control.account` descarta trechos anteriores à meia-noite ou à última mudança de configuração e entrega cada intervalo a `Budget.apply`.
+5. Na thread da interface, `FocusService.update` decide se deve exibir os olhos, esconder a sobreposição ou mostrar a pausa. A notificação reflete o ganho e os minutos restantes. `QuickPanel` atualiza os valores quando a atividade está em primeiro plano.
+6. Pausar ou perder o acesso encerra o serviço e remove as janelas. O serviço retorna `START_NOT_STICKY`. `Control.wanted` guarda a intenção. Só a pausa pedida pela pessoa, na tela inicial, na notificação ou na tela de pausa, a desliga. Depois de encerramento do processo, atualização ou reinício do aparelho, `MainActivity.onResume` reinicia o serviço se a intenção estiver ligada e os acessos presentes. O serviço ainda não volta sozinho sem a pessoa abrir o Pisco.
+
+## 2. Mapa de código
+
+O caminho comum das classes é `src/br/com/capi/tempo/`.
+
+| Componente | Contrato e dependências |
+|---|---|
+| `Budget.java` | Regras de saldo em Java puro, sem relógio ou API do Android. Recebe a data e os intervalos como argumentos |
+| `UsageTracker.java` | Ordenação, estado de tela e atividade, corte temporal e distribuição de intervalos |
+| `Control.java` | Objeto único no processo. Sincroniza a contabilidade, controla a configuração e salva em `SharedPreferences` |
+| `FocusService.java` | Observa o primeiro plano, publica a notificação e controla a janela de pausa |
+| `Access.java` | Verifica `GET_USAGE_STATS` e `Settings.canDrawOverlays` |
+| `QuickPanel.java` | Saldo, resumo diário, modos, minutos de base e atalhos para leitores |
+| `Catalog.java` | Sugestão de grupo em Java puro. Leitores conhecidos rendem. Redes sociais, vídeos, streaming e categorias de jogo, social e vídeo gastam. Uma lista de apps livres vence a categoria |
+| `AutoSetup.java` | Primeira seleção com os dois grupos sugeridos e confirmação única |
+| `Setup.java` | Configuração guiada dos acessos, com estado lido do sistema |
+| `AppPicker.java` e `Readers.java` | Filtros de busca, exclusividade, seleção e loja |
+| `PauseScreen.java` | Tela de pausa em tela cheia sobre o app de gasto |
+| `Eyes.java` e `Icons.java` | Olhos do mascote em vetor com três humores. Ícones dos apps lidos fora da thread da interface |
+| `Sidekick.java` | Arraste lateral, consulta visual do saldo e voz local em português, preferencialmente pt-BR |
+| `MainActivity.java` | Ciclo de vida, permissões, transição para o leitor ou exercício e ponte JavaScript |
+| `assets/app.js` e `assets/rules.js` | Estante local, exercícios, desafios por trecho, processamento de treino e interface do WebView |
+| `res/` e `assets/` | Ícones, tema, fontes, PDF.js, arquivos de suporte e licenças |
+
+## 3. Modelo de tempo e saldo
+
+Defina `M = 60 000` milissegundos. As quantias inteiras de tempo são `long`. O cálculo nativo não usa ponto flutuante. O dia é a data local convertida em `epochDay`.
+
+```text
+nível automático = limitar(1 + piso((dia − início) / 7), 1, 4)
+taxa = [300, 250, 200, 150][nível − 1]
+progresso = progresso anterior + duração válida em ms × taxa
+pontos novos = piso(progresso / (100 × M))
+fração guardada = progresso módulo (100 × M)
+bônus novo em ms = pontos novos × M
+saldo = máximo(0, base + bônus total + ajuste por redução − consumo total)
+```
+
+- O nível é 1 antes de haver data de início. `mode = 0` usa o calendário. Valores de 1 a 4 fixam o nível. Alterar o modo não recalcula pontos anteriores.
+- O ponto é liberado inteiro. Um intervalo de 19.999 ms no nível 1 deixa uma fração. Mais 1 ms em qualquer outro app de ganho completa 1 minuto.
+- `bonus` inclui pontos de apps e de atividades adicionais. `appBonus` é a parcela de apps. Somar as duas parcelas novamente duplicaria o crédito.
+- Um intervalo de gasto consome o menor valor entre sua duração e o saldo atual. Ao reduzir a base abaixo do consumo já registrado, `excess` compensa o excesso. Os próximos pontos continuam utilizáveis.
+- `rollover` zera os mapas de consumo e de ganho, os identificadores de crédito do dia, a fração, o ajuste e os bônus. Mantém base, grupos, modo e início do plano.
+- `Budget.credit` rejeita identificador vazio, repetido no dia ou maior que 300 caracteres e valores fora de 1 a 100.000 minutos. Esse limite técnico da ponte não define um teto diário de ganho.
+- A formatação do painel arredonda milissegundos para cima em segundos. Saldo e consumo formatados separadamente podem apresentar diferença de 1 segundo na soma. Usar os valores brutos nas asserções.
+
+### Exemplo de regressão
+
+| Evento | Pontos de apps acumulados | Gasto acumulado | Saldo |
+|---|---:|---:|---:|
+| Dia novo | 0 | 0 min | 15 min |
+| Leitor A por 10 s | 0 | 0 min | 15 min |
+| Leitor B por 10 s | 1 | 0 min | 16 min |
+| Mais 9 min 40 s em um leitor | 30 | 0 min | 45 min |
+| App de gasto por 17 min | 30 | 17 min | 28 min |
+| Outro app de gasto por 30 min | 30 | 45 min | 0 min |
+| Leitor por 20 s | 31 | 45 min | 1 min |
+
+## 4. Precisão e falhas
+
+A consulta ocorre aproximadamente a cada 850 ms com tela ativa e a cada 1.500 ms durante inatividade. A janela busca eventos desde 2.500 ms antes da consulta anterior até o instante atual. O cursor de intervalos evita dupla contagem. A troca de atividade dentro do mesmo pacote preserva a atividade mais recente quando chega um evento de parada da anterior.
+
+O monitor exige tela interativa e desbloqueada. Eventos de bloqueio, tela apagada, consultas indisponíveis e exceções descartam o estado corrente. `safeGap` rejeita duração negativa, lacuna superior a 30 s ou divergência superior a 1.500 ms entre o relógio civil e o monotônico.
+
+**Risco conhecido.** Após uma lacuna longa, o rastreador pode ficar sem atividade corrente até um novo evento de retomada. Houve uma execução sem ganho durante travamento do emulador. Ainda é preciso reproduzir e identificar a causa. Qualquer correção precisa impedir crédito ou gasto retroativo em períodos bloqueados ou desconhecidos.
+
+A pausa usa `TYPE_APPLICATION_OVERLAY`. A partir do Android 11 a janela cobre também as barras do sistema e o conteúdo recua pelos insets. Não suspende o pacote de terceiros. Os olhos aparecem quando o recurso está ativo, o app pertence a um grupo e a pausa não está sendo mostrada. `Sidekick` prefere voz pt-BR sem rede e mantém a informação visual se a voz estiver indisponível.
+
+## 5. Persistência e compatibilidade
+
+| Local | Dados |
+|---|---|
+| Preferências `control` | `day`, `exchangeBase`, `bonus`, `appBonus`, `progress100`, `excess`, `planStart`, `levelMode` |
+| Mesmas preferências | Grupos `selected` e `earning`, identificadores `credited`, nomes `names` e totais por pacote `usage` e `reading` |
+| Preferências de interface | `pet`, `voice`, `left`, `y`, `notificationAsked` e `wanted` |
+| WebView | `localStorage` na chave `capi-v1` e IndexedDB `capi-livros` |
+
+`Control` salva nas mudanças de estado, nos créditos e aproximadamente a cada 5 s enquanto há um app monitorado. Um encerramento abrupto pode perder uma fração recente. A primeira leitura sem `exchangeBase` aplica a nova base de 15 min. A seleção de gasto prevalece se dados antigos trouxerem grupos sobrepostos. Uma variante com outro pacote possui armazenamento independente.
+
+## 6. Leitura interna e exercícios
+
+A origem local é `https://appassets.androidplatform.net/`. O cliente intercepta os arquivos empacotados. O WebView restringe navegação, acesso a arquivos, conteúdo misto e geolocalização. A interface exposta se chama `PiscoControl`.
+
+| Chamada | Efeito |
+|---|---|
+| `status()` | JSON com `limit` e `bonus` em minutos, `used` e `left` em segundos |
+| `reward(id, minutes)` | Solicita crédito adicional e retorna um booleano |
+| `close()` | Retorna ao painel pela thread da interface |
+
+O leitor interno usa texto extraível, tempo com foco e uma questão de lacuna. O plano interno conta semanas desde a criação do próprio plano e usa 20, 15, 10 e 5 pontos. É independente das taxas de tempo externo. Os intervalos de páginas remunerados são mantidos no armazenamento web.
+
+GPX e TCX são processados no aparelho. `rules.js` filtra intervalos positivos de até 120 s e usa o movimento, a distância ou a frequência cardíaca conforme os registros disponíveis. Os intervalos são unidos antes do cálculo. O contador de passos depende do sensor de movimento no WebView. Falta validar a disponibilidade no Samsung e o risco de crédito duplicado entre métodos diferentes.
+
+## 7. Compilação e segurança operacional
+
+- `dev.sh` reúne diagnóstico, testes e instalação. `scripts/env.sh` resolve as ferramentas no Mac ou Linux. `scripts/manifest-dev.sh` produz uma cópia do manifesto com identificador de desenvolvimento, nome Pisco Dev e componentes Java completos.
+- `build.sh` chama AAPT2, compilador Java, D8, zipalign e apksigner. A variante Dev mantém a definição original de classes. Antes de publicar o APK local em `build/`, o script verifica assinatura, alinhamento, pacote e atividade inicial.
+- O AndroidManifest declara dados de uso, sobreposição, serviço em primeiro plano de uso especial e notificações. O APK original não solicita internet ou serviço de Acessibilidade. Preserve a explicação e a revogação das permissões.
+- As fontes, mapas de caracteres e dependências de PDF mantêm as respectivas licenças em `assets/`. Os binários anteriores ficam separados. A chave de teste é gerada localmente e não faz parte da entrega.
+- Consulte [Validação](docs/VALIDACAO.md) para evidências e [Backlog](docs/BACKLOG.md) para pendências. O código ativo está na raiz do projeto, fora de `historico/`.

@@ -1,0 +1,11 @@
+{
+  "java.project.sourcePaths": ["src", "tests"],
+  "java.project.outputPath": "bin",
+  "java.project.referencedLibraries": ["build/ide/android.jar"],
+  "search.exclude": {
+    "**/build/**": true, "**/bin/**": true, "**/assets/pdf/**": true,
+    "**/historico/**": true, "**/releases/**": true
+  },
+  "files.encoding": "utf8",
+  "files.exclude": { "**/.DS_Store": true }
+}
