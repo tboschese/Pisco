@@ -99,7 +99,7 @@ final class Setup {
             "Permite identificar o app em primeiro plano e por quanto tempo. O Pisco não lê o que você faz dentro dele.",
             "No Android, toque em "+name+" e ligue a chave de acesso ao uso. Depois volte.");
         card(OVERLAY,o,now==OVERLAY,"Mostrar a pausa","Aparecer sobre outros apps",
-            "Permite mostrar a tela de pausa quando o saldo acaba e os olhos opcionais na lateral.",
+            "Permite mostrar a tela de pausa quando o saldo acaba e os olhos opcionais na lateral. Também avisa o Pisco de que houve um toque na tela, sem dizer onde, para a leitura parada não pontuar.",
             "No Android, toque em "+name+" e ligue a permissão. Depois volte.");
         if(Build.VERSION.SDK_INT>=33)card(NOTICE,n,now==NOTICE,"Ver o saldo na notificação","Notificações · opcional",
             "Mostra o saldo enquanto o controle está ativo e um botão para pausar.",

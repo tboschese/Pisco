@@ -94,10 +94,10 @@ final class Onboarding {
         q.add(give,q.text("10 min",32,CREAM,true),0);q.add(give,q.text("lendo",15,LILAC,true),2);
         row.addView(q.text("→",30,LIME,true));
         LinearLayout get=q.box(false);q.fill(row,get,16);
-        q.add(get,q.text("30 min",32,LIME,true),0);q.add(get,q.text("de saldo",15,LILAC,true),2);
+        q.add(get,q.text(Budget.RATIOS[0]/10+" min",32,LIME,true),0);q.add(get,q.text("de saldo",15,LILAC,true),2);
         LinearLayout steps=card(PAPER);
         q.step(steps,"1","Leia no app que você já usa","Kindle, leitor de PDF ou outro app que você marcar.");
-        q.step(steps,"2","Ganhe pontos","Cada ponto libera 1 minuto. No começo, 20 s de leitura já rendem 1 ponto.");
+        q.step(steps,"2","Ganhe pontos","Cada ponto libera 1 minuto. No começo, "+6000/Budget.RATIOS[0]+" s de leitura já rendem 1 ponto.");
         q.step(steps,"3","Gaste onde quiser","O saldo vale para os apps de distração que você escolher. Mensagens, mapas e o resto ficam livres.");
         q.step(steps,"4","Acabou o saldo?","O Pisco cobre o app com uma pausa e leva você de volta à leitura.");
     }

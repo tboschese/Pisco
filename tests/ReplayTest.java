@@ -11,7 +11,7 @@ public class ReplayTest {
             b.setBase(0);
             String[] names={"reader","pdf","video","social","free"};
             List<Long> at=new ArrayList<>();List<String> apps=new ArrayList<>();
-            int interval=new int[]{20,24,30,40}[b.mode-1]*1000;
+            int interval=new int[]{30,40,50,60}[b.mode-1]*1000;
             long reading=0,spent=0,clock=0;
             for(int n=0;n<1000;n++){
                 long duration=1+rng.nextInt(5400);int idx=rng.nextInt(names.length);

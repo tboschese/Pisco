@@ -9,7 +9,7 @@ O aplicativo combina um painel Java nativo com duas atividades complementares em
 1. `MainActivity` cria o painel. `Control.get` restaura as preferências, migra a base de tempo quando necessário e verifica a data.
 2. No primeiro uso, `AutoSetup` mostra os dois grupos já sugeridos. `Control.available` lista os aplicativos com atividade de lançamento e classifica cada um com `Catalog.kind`, a partir do pacote e de `ApplicationInfo.category`. A confirmação grava os dois grupos com `Control.assign`. `AppPicker` continua editando um grupo por vez via `Control.choose`. `Readers` fornece nomes e tipos dos leitores. Serviços essenciais e o próprio pacote estão entre as exclusões.
 3. `MainActivity.consent` abre `Setup`, que lê o estado real de cada acesso e conduz um passo por vez. `MainActivity.permission` abre a tela do Android e consulta o acesso a cada 600 ms por até 3 min. Quando ele é concedido, tenta trazer a atividade de volta. O Android pode recusar essa volta. Nesse caso `onResume` atualiza o passo. Depois da confirmação, `startMonitoring` ativa o estado e solicita o início do serviço. A notificação é pedida em Android 13 ou posterior e pode ser pulada. Com os acessos já concedidos, `MainActivity.resume` inicia direto. Em apps instalados por arquivo, o Android 15 ou posterior deixa as chaves de acesso ao uso e de sobreposição cinzas até a pessoa escolher Permitir configurações restritas na página do app. Um app comum não consegue ler o modo dessa trava. `Access.sideloaded` identifica a instalação por arquivo pela origem do pacote e `Setup` mostra o caminho com um atalho para `MainActivity.appInfo`. A mesma orientação aparece em qualquer aparelho quando a pessoa volta sem conceder. A instalação por `adb` não tem essa trava.
-4. `FocusService` chama `startForeground` e consulta `UsageStatsManager` em uma thread de trabalho. `UsageTracker` divide a janela em intervalos de primeiro plano. `Control.account` descarta trechos anteriores à meia-noite ou à última mudança de configuração e entrega cada intervalo a `Budget.apply`.
+4. `FocusService` chama `startForeground` e consulta `UsageStatsManager` em uma thread de trabalho. `UsageTracker` divide a janela em intervalos de primeiro plano. `Control.account` descarta trechos anteriores à meia-noite ou à última mudança de configuração. `UsageTracker.post` entrega a `Budget.apply` o gasto e a parte do ganho que tem contexto, e a `Budget.skip` o resto.
 5. Na thread da interface, `FocusService.update` decide se deve exibir os olhos, esconder a sobreposição ou mostrar a pausa. A notificação reflete o ganho e os minutos restantes. `QuickPanel` atualiza os valores quando a atividade está em primeiro plano.
 6. Pausar ou perder o acesso encerra o serviço e remove as janelas. O serviço retorna `START_NOT_STICKY`. `Control.wanted` guarda a intenção. Só a pausa pedida pela pessoa, na tela inicial, na notificação ou na tela de pausa, a desliga. Depois de encerramento do processo, atualização ou reinício do aparelho, `MainActivity.onResume` reinicia o serviço se a intenção estiver ligada e os acessos presentes. O serviço ainda não volta sozinho sem a pessoa abrir o Pisco.
 
@@ -23,9 +23,10 @@ O caminho comum das classes é `src/br/com/capi/tempo/`.
 | `Journal.java` | Histórico em Java puro: meta diária, sequência, totais, semana e conquistas. `Budget.rollover` arquiva o dia antes de zerar |
 | `Onboarding.java` | Apresentação do primeiro uso em três passos. Termina em `QuickPanel.autoSetup` |
 | `Tour.java` | Passeio guiado sobre a tela inicial. Entra na janela da atividade, desenha a área escura com um recorte no elemento em foco e rola o painel até ele. `MainActivity.onWindowFocusChanged` abre uma vez, com apps escolhidos e sem diálogo na frente. `QuickPanel.tour` define as paradas e pula as ocultas |
-| `UsageTracker.java` | Ordenação, estado de tela e atividade, corte temporal e distribuição de intervalos |
+| `UsageTracker.java` | Ordenação, estado de tela e atividade, app ao lado, corte temporal e distribuição de intervalos entre gasto, ganho e espera |
+| `Attention.java` | Instante do último toque, em Java puro. Diz que parte de um intervalo conta para o ganho |
 | `Control.java` | Objeto único no processo. Sincroniza a contabilidade, controla a configuração e salva em `SharedPreferences` |
-| `FocusService.java` | Observa o primeiro plano, publica a notificação e controla a janela de pausa |
+| `FocusService.java` | Observa o primeiro plano, mantém a janela de 1 px que avisa dos toques, publica a notificação e controla a janela de pausa |
 | `Access.java` | Verifica `GET_USAGE_STATS` e `Settings.canDrawOverlays` |
 | `QuickPanel.java` | Saldo, resumo diário, modos, minutos de base e atalhos para leitores |
 | `Catalog.java` | Sugestão de grupo em Java puro. Leitores conhecidos rendem. Redes sociais, vídeos e streaming de uma lista de pacotes conhecidos gastam, e a categoria de jogo também. As categorias social e de vídeo não decidem nada, porque a loja as atribui a navegador, e-mail, players e editores. Uma lista de apps livres vence a categoria |
@@ -47,7 +48,7 @@ Defina `M = 60 000` milissegundos. As quantias inteiras de tempo são `long`. O 
 
 ```text
 nível automático = limitar(1 + piso((dia − início) / 7), 1, 4)
-taxa = [300, 250, 200, 150][nível − 1]
+taxa = [200, 150, 120, 100][nível − 1]
 progresso = progresso anterior + duração válida em ms × taxa
 pontos novos = piso(progresso / (100 × M))
 fração guardada = progresso módulo (100 × M)
@@ -56,7 +57,7 @@ saldo = máximo(0, base + bônus total + ajuste por redução − consumo total)
 ```
 
 - O nível é 1 antes de haver data de início. `mode = 0` usa o calendário. Valores de 1 a 4 fixam o nível. Alterar o modo não recalcula pontos anteriores.
-- O ponto é liberado inteiro. Um intervalo de 19.999 ms no nível 1 deixa uma fração. Mais 1 ms em qualquer outro app de ganho completa 1 minuto.
+- O ponto é liberado inteiro. Um intervalo de 29.999 ms no nível 1 deixa uma fração. Mais 1 ms em qualquer outro app de ganho completa 1 minuto.
 - `bonus` inclui pontos de apps e de atividades adicionais. `appBonus` é a parcela de apps. Somar as duas parcelas novamente duplicaria o crédito.
 - Um intervalo de gasto consome o menor valor entre sua duração e o saldo atual. Ao reduzir a base abaixo do consumo já registrado, `excess` compensa o excesso. Os próximos pontos continuam utilizáveis.
 - `rollover` zera os mapas de consumo e de ganho, os identificadores de crédito do dia, a fração, o ajuste e os bônus. Mantém base, grupos, modo e início do plano.
@@ -68,12 +69,12 @@ saldo = máximo(0, base + bônus total + ajuste por redução − consumo total)
 | Evento | Pontos de apps acumulados | Gasto acumulado | Saldo |
 |---|---:|---:|---:|
 | Dia novo | 0 | 0 min | 15 min |
-| Leitor A por 10 s | 0 | 0 min | 15 min |
-| Leitor B por 10 s | 1 | 0 min | 16 min |
-| Mais 9 min 40 s em um leitor | 30 | 0 min | 45 min |
-| App de gasto por 17 min | 30 | 17 min | 28 min |
-| Outro app de gasto por 30 min | 30 | 45 min | 0 min |
-| Leitor por 20 s | 31 | 45 min | 1 min |
+| Leitor A por 15 s | 0 | 0 min | 15 min |
+| Leitor B por 15 s | 1 | 0 min | 16 min |
+| Mais 9 min 30 s em um leitor | 20 | 0 min | 35 min |
+| App de gasto por 17 min | 20 | 17 min | 18 min |
+| Outro app de gasto por 30 min | 20 | 35 min | 0 min |
+| Leitor por 30 s | 21 | 35 min | 1 min |
 
 ## 4. Precisão e falhas
 
@@ -86,6 +87,12 @@ O monitor exige tela interativa e desbloqueada. Eventos de bloqueio, tela apagad
 **Risco conhecido.** Antes, o reset descartava para sempre a retomada do app que já estava aberto e a contagem só voltava em uma nova retomada. Acontecia após lacuna superior a 30 s, falha de consulta ou quando uma consulta ainda bloqueada caía entre a retomada e o aviso de desbloqueio. A lógica foi corrigida e está coberta por `UsageTrackerTest` e `ReplayTest`, sem aparelho. Falta confirmar no telefone a ordem real dos eventos no desbloqueio, se o travamento do emulador tinha essa causa e o tempo da busca de 12 h. Qualquer ajuste continua proibido de criar crédito ou gasto retroativo em períodos bloqueados ou desconhecidos.
 
 Os códigos de tela do rastreador estavam trocados em relação a `UsageEvents.Event` da plataforma 36, em que 15 é tela interativa e 16 é não interativa. Um evento de tela acesa posterior ao último reset marcava a tela como apagada e recusava as retomadas até o reset seguinte. É provável em desbloqueio rápido, ainda sem confirmação no aparelho. Os códigos foram corrigidos.
+
+**Contexto do ganho.** Três regras valem só para apps que rendem. O tempo recusado vai para `Budget.waiting`, zera na virada do dia e aparece em **Meu dia**. `Control.hold` guarda o motivo atual para a notificação.
+
+- *Toque.* `FocusService.watch` mantém uma janela de 1 px com `FLAG_WATCH_OUTSIDE_TOUCH`. O Android entrega `ACTION_OUTSIDE` a cada toque em janelas abaixo dela, sem posição quando a janela é de outro app. `Attention` guarda só o instante. Cada toque vale `GRACE`, 120 s. O desbloqueio conta como presença. Enquanto nenhum toque de outro app foi visto desde o início do serviço, tudo conta, para que um aparelho que não entregue o sinal não zere o ganho. No Android 12 ou posterior o toque alheio é reconhecido pela posição zerada. Toques na barra de status, na barra de navegação e no teclado não chegam.
+- *App sozinho.* `UsageTracker` guarda em `beside` o app que continuava retomado quando outro entrou. Na troca comum a pausa do anterior chega em seguida. Em tela dividida ou janela flutuante ela não chega, e o trecho sai com `beside` preenchido. Uma pausa perdida se desfaz na troca seguinte ou no bloqueio. Vídeo em miniatura fica pausado para o Android e não aparece aqui.
+- *Tela de leitura.* `Readers.page` compara o nome simples da atividade com um trecho conhecido: `BookReaderActivity` no Kindle, `ReadingActivity` no Google Play Livros, `ViewerActivity` no Adobe Acrobat e `ReadActivity` no ReadEra. `Budget.reading` só passa a recusar as outras telas depois de ver a tela de leitura no dia, em `strict`, que não é salvo. Os nomes vieram de memória e faltam ser conferidos em aparelho. Se um nome estiver errado, nada muda para aquele leitor.
 
 A pausa usa `TYPE_APPLICATION_OVERLAY`. A partir do Android 11 a janela cobre também as barras do sistema e o conteúdo recua pelos insets. Não suspende o pacote de terceiros. Os olhos aparecem quando o recurso está ativo, o app pertence a um grupo e a pausa não está sendo mostrada. `Sidekick` prefere voz pt-BR sem rede e mantém a informação visual se a voz estiver indisponível.
 

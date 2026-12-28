@@ -98,7 +98,7 @@ final class AppPicker {
         LinearLayout top=q.add(body,q.box(true),0);
         q.fill(top,q.text(earn?"Rendem pontos":"Gastam saldo",23,INK,true),0);
         top.addView(q.action("Fechar",CREAM,PURPLE,v->dlg.dismiss()));
-        q.add(body,q.text(earn?"Marque os apps que vão render pontos. Vale o tempo em primeiro plano com a tela desbloqueada.":"Os apps marcados dividem o mesmo saldo diário. Quando ele acaba, o Pisco mostra uma pausa.",14,MUTED,false),7);
+        q.add(body,q.text(earn?"Marque os apps que vão render pontos. Vale o tempo com o app sozinho na tela e um toque a cada 2 min.":"Os apps marcados dividem o mesmo saldo diário. Quando ele acaba, o Pisco mostra uma pausa.",14,MUTED,false),7);
         EditText filter=q.add(body,new EditText(host),14);filter.setHint("Buscar app");filter.setSingleLine(true);
         filter.setTextSize(16);filter.setBackground(q.shape(PAPER,13));filter.setPadding(q.dp(14),q.dp(12),q.dp(12),q.dp(12));
         ScrollView sc=new ScrollView(host);body.addView(sc,new LinearLayout.LayoutParams(-1,0,1));

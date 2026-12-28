@@ -152,7 +152,7 @@ final class QuickPanel extends ScrollView {
         art(intro,"pisco_read",Eyes.HAPPY,150);
         add(intro,text("Como funciona",18,INK,true),8);
         step(intro,"1","Leia no app que você já usa","Kindle, leitor de PDF ou outro app que você marcar.");
-        step(intro,"2","Ganhe tempo","No começo, 10 min de leitura liberam 30 min.");
+        step(intro,"2","Ganhe tempo","No começo, 10 min de leitura liberam "+Budget.RATIOS[0]/10+" min.");
         step(intro,"3","Gaste onde quiser","O saldo vale para os apps de distração que você escolher. O resto fica livre.");
 
         groups=add(body,box(true),12);groups.setBaselineAligned(false);
@@ -400,6 +400,8 @@ final class QuickPanel extends ScrollView {
             stat(stats,"Gastos",duration(b.used()),8);
             heading(rows,true,"Rendeu pontos",duration(b.learned())+" de uso  •  +"+b.appBonus/Budget.MIN+" pts");
             usages(rows,b.reading,0xff9fcc00,"Nenhum app que rende pontos foi usado hoje.");
+            long idle=Budget.sum(b.waiting);
+            if(idle>=Budget.MIN)add(rows,text("Mais "+duration(idle)+" nesses apps sem pontuar: tela parada, fora do livro ou com outro app na tela.",13,MUTED,false),8);
             if(b.bonus>b.appBonus){
                 LinearLayout extra=add(rows,box(true),8);extra.setBackground(shape(PAPER,16));extra.setPadding(dp(14),dp(13),dp(14),dp(13));
                 fill(extra,text(EXERCISES?"Exercícios e leitura no Pisco":"Leitura no Pisco",15,INK,true),0);
@@ -408,7 +410,7 @@ final class QuickPanel extends ScrollView {
             heading(rows,false,"Gastou saldo",b.usage.isEmpty()?"Os apps marcados dividem o mesmo saldo.":duration(b.used())+" no total");
             usages(rows,b.usage,0xffff9a57,"Nenhum minuto gasto ainda.");
         }
-        add(rows,text("O saldo e os pontos recomeçam à meia-noite. A contagem considera o app aberto com a tela desbloqueada. O Pisco não verifica o conteúdo nem se você leu.",13,MUTED,false),18);
+        add(rows,text("O saldo e os pontos recomeçam à meia-noite. A leitura pontua com o app sozinho na tela e um toque nos últimos 2 min. O Pisco percebe que houve toque, sem saber onde, e não vê o conteúdo.",13,MUTED,false),18);
     }
     private void levels(){
         Page page=new Page(this,"Níveis");

@@ -15,6 +15,22 @@ final class Readers {
         add("com.flyersoft.moonreader","Moon+ Reader","Livros e EPUB");
         add("com.scribd.app.reader0","Everand","Livros digitais");
     }
+    /**
+     * Trecho do nome da tela de leitura de cada leitor, como o Android informa nos dados de uso.
+     * Biblioteca, loja e ajustes usam outras telas. Leitor fora desta lista pontua em qualquer tela.
+     */
+    private static final Map<String,String> pages=new HashMap<>();
+    static {
+        pages.put("com.amazon.kindle","BookReaderActivity");
+        pages.put("com.google.android.apps.books","ReadingActivity");
+        pages.put("com.adobe.reader","ViewerActivity");
+        pages.put("org.readera","ReadActivity");
+    }
+    static boolean known(String app){return pages.containsKey(app);}
+    static boolean page(String app,String cls){
+        String mark=pages.get(app);
+        return mark!=null&&cls!=null&&cls.substring(cls.lastIndexOf('.')+1).contains(mark);
+    }
     static String type(String app){
         String type=types.get(app);return type==null?"Leitor de PDF":type;
     }

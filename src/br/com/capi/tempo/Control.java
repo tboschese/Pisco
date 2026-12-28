@@ -17,6 +17,10 @@ final class Control {
     }
     final SharedPreferences prefs;
     final Budget b=new Budget();
+    /** Toques vistos pelo serviço. Só o instante fica na memória, e nada disso é salvo. */
+    final Attention attention=new Attention();
+    /** Motivo de o app que rende, aberto agora, não pontuar. Budget.COUNTING quando pontua ou não há app que rende na tela. */
+    volatile int hold;
     private final Context ctx;
     private volatile Map<String,String> labels=Collections.emptyMap(),reasons=Collections.emptyMap();
     private volatile Map<String,Integer> kinds=Collections.emptyMap();
@@ -41,7 +45,7 @@ final class Control {
         b.earning.addAll(prefs.getStringSet("earning",Collections.emptySet()));
         b.earning.removeAll(b.selected);
         b.credited.addAll(prefs.getStringSet("credited",Collections.emptySet()));
-        load("usage",b.usage);load("reading",b.reading);
+        load("usage",b.usage);load("reading",b.reading);load("waiting",b.waiting);
         // O histórico entra antes da virada, para o último dia usado ser arquivado.
         b.journal.load(prefs.getString("journal",""));
         b.rollover(LocalDate.now().toEpochDay());
@@ -77,17 +81,18 @@ final class Control {
             .putString("journal",b.journal.save())
             .putStringSet("selected",new HashSet<>(b.selected)).putStringSet("credited",new HashSet<>(b.credited))
             .putStringSet("earning",new HashSet<>(b.earning)).putString("names",new JSONObject(chosenNames).toString())
-            .putString("reading",new JSONObject(b.reading).toString()).putString("usage",new JSONObject(b.usage).toString()).apply();
+            .putString("reading",new JSONObject(b.reading).toString()).putString("waiting",new JSONObject(b.waiting).toString()).putString("usage",new JSONObject(b.usage).toString()).apply();
     }
     synchronized void today(){if(b.rollover(LocalDate.now().toEpochDay()))persist();}
-    synchronized void account(List<UsageTracker.Span> spans,String app){
-        if(!b.enabled)return;
+    synchronized void account(List<UsageTracker.Span> spans,String app,String cls,String beside){
+        if(!b.enabled){hold=Budget.COUNTING;return;}
         ZonedDateTime now=ZonedDateTime.now();
         boolean reset=b.rollover(now.toLocalDate().toEpochDay());
         long midnight=now.toLocalDate().atStartOfDay(now.getZone()).toInstant().toEpochMilli();
         long before=b.bonus;
-        UsageTracker.post(b,spans,midnight,changed);
+        UsageTracker.post(b,spans,midnight,changed,attention);
         String id=b.watches(app)?app:"";
+        hold=b.earning.contains(id)?b.hold(id,cls,beside,System.currentTimeMillis(),attention):Budget.COUNTING;
         if(reset||before!=b.bonus||!id.equals(observed)||(!id.isEmpty()&&SystemClock.elapsedRealtime()-saved>=5000))persist();
         observed=id;
     }

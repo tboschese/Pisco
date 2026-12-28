@@ -24,8 +24,9 @@ public final class FocusService extends Service {
     private HandlerThread worker;
     private Handler query;
     private long previous,uptime;
-    private boolean gaining;
-    private int lastMinutes=-1;
+    private boolean gaining,dark;
+    private int lastMinutes=-1,held;
+    private View watcher;
     private static final long PERIOD=850;
 
     @Override public IBinder onBind(Intent intent){return null;}
@@ -46,8 +47,11 @@ public final class FocusService extends Service {
         PendingIntent open=PendingIntent.getActivity(this,1,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop=PendingIntent.getService(this,2,new Intent(this,FocusService.class).setAction(END),PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this,CHANNEL)
-            .setContentTitle(gaining?"Pisco · Ganhando pontos":"Pisco · Controle ativo")
-            .setContentText(lastMinutes>0?"Saldo de "+lastMinutes+" min nos apps escolhidos.":"Saldo esgotado. Use um app que rende pontos.")
+            .setContentTitle(!gaining?"Pisco · Controle ativo":held==Budget.COUNTING?"Pisco · Ganhando pontos":"Pisco · Contagem em espera")
+            .setContentText(gaining&&held==Budget.IDLE?"Sem toque há 2 min. Toque na tela para voltar a pontuar."
+                :gaining&&held==Budget.MENU?"Abra um livro para voltar a pontuar."
+                :gaining&&held==Budget.SHARED?"Com dois apps na tela, a leitura não pontua."
+                :lastMinutes>0?"Saldo de "+lastMinutes+" min nos apps escolhidos.":"Saldo esgotado. Use um app que rende pontos.")
             .setSmallIcon(android.R.drawable.ic_media_pause)
             .setOnlyAlertOnce(true).setOngoing(true).setContentIntent(open)
             .addAction(new Notification.Action.Builder((android.graphics.drawable.Icon)null,"Pausar",stop).build()).build();
@@ -62,6 +66,7 @@ public final class FocusService extends Service {
                 control.connected=true;
                 running.set(true);
                 previous=System.currentTimeMillis();uptime=SystemClock.elapsedRealtime();tracker.reset(previous);
+                control.attention.reset();dark=true;watch();
                 worker=new HandlerThread("PiscoUsage");worker.start();
                 query=new Handler(worker.getLooper());query.post(poll);
             }catch(RuntimeException e){finishSession(false);}
@@ -69,6 +74,24 @@ public final class FocusService extends Service {
         return START_NOT_STICKY;
     }
     private boolean unlocked(){return power.isInteractive()&&!keyguard.isKeyguardLocked();}
+    /**
+     * Janela de 1 px que só recebe o aviso de que houve um toque fora dela. O Android não entrega a posição
+     * dos toques em outros apps, e no Android 12 ou posterior ela chega zerada: é assim que se reconhece o toque alheio.
+     */
+    private void watch(){
+        if(watcher!=null)return;
+        View v=new View(this);
+        v.setOnTouchListener((view,e)->{
+            if(e.getActionMasked()==MotionEvent.ACTION_OUTSIDE)
+                control.attention.touch(System.currentTimeMillis(),Build.VERSION.SDK_INT<31||(e.getX()==0&&e.getY()==0));
+            return false;
+        });
+        WindowManager.LayoutParams p=new WindowManager.LayoutParams(1,1,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+            |WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,PixelFormat.TRANSLUCENT);
+        p.gravity=Gravity.TOP|Gravity.START;p.setTitle("Pisco · Presença");
+        try{windows.addView(v,p);watcher=v;}catch(RuntimeException ignored){}
+    }
     private final Runnable poll=new Runnable(){
         @Override public void run(){
             if(!running.get())return;
@@ -79,6 +102,8 @@ public final class FocusService extends Service {
             boolean awake=unlocked();
             boolean gap=!UsageTracker.safeGap(now-previous,elapsed-uptime);
             if(!awake||gap)tracker.reset(now);
+            if(awake&&dark)control.attention.wake(now);
+            dark=!awake;
             // Só com o aparelho desbloqueado. Após um reset a janela é longa uma vez, para reencontrar o app que já estava aberto.
             if(awake){
                 try{
@@ -97,7 +122,7 @@ public final class FocusService extends Service {
             previous=now;uptime=elapsed;
             if(!unlocked())tracker.reset(now);
             String current=tracker.current();
-            if(running.get())control.account(tracker.finish(now),current);
+            if(running.get())control.account(tracker.finish(now),current,tracker.activity(),tracker.beside());
             main.post(()->update(current));
             if(running.get())query.postDelayed(this,awake?PERIOD:1500);
         }
@@ -110,8 +135,9 @@ public final class FocusService extends Service {
         boolean earn=visible&&control.earns(id);
         if(visible&&!blocked&&control.pet)eyes.show();else eyes.hide();
         if(blocked)showPause(id);else hidePause();
-        if(earn!=gaining||lastMinutes!=(control.left()+59999L)/60000L){
-            gaining=earn;
+        int why=earn?control.hold:Budget.COUNTING;
+        if(earn!=gaining||why!=held||lastMinutes!=(control.left()+59999L)/60000L){
+            gaining=earn;held=why;
             try{getSystemService(NotificationManager.class).notify(ID,status());}catch(RuntimeException ignored){}
         }
     }
@@ -156,6 +182,8 @@ public final class FocusService extends Service {
         control.enable(false);
         if(worker!=null){worker.quitSafely();worker=null;}
         eyes.release();hidePause();
+        if(watcher!=null)try{windows.removeViewImmediate(watcher);}catch(RuntimeException ignored){}
+        watcher=null;
         stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();
     }
     @Override public void onDestroy(){

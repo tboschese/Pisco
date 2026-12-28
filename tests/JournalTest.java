@@ -46,7 +46,7 @@ public class JournalTest {
         ok(budget.journal.days.isEmpty()&&budget.journal.streak(budget.day,budget.learned())==1,"dia em curso fica fora do arquivo");
         budget.rollover(201);
         Journal.Day closed=budget.journal.days.get(200L);
-        ok(closed!=null&&closed.read==10*M&&closed.spent==5*M&&closed.points==30,"virada arquiva o dia");
+        ok(closed!=null&&closed.read==10*M&&closed.spent==5*M&&closed.points==20,"virada arquiva o dia");
         ok(budget.left()==15*M&&budget.learned()==0&&budget.journal.streak(201,0)==1,"virada preserva a regra do saldo");
         System.out.println("Meta, sequência, conquistas e histórico OK");
     }

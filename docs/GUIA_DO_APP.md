@@ -1,6 +1,6 @@
 # Pisco para Android · 0.4.0
 
-Escolha onde ganhar pontos e onde gastá-los. Todo dia começa com 15 minutos livres para dividir entre os apps de gasto. Cada ponto ganho acrescenta um minuto. No nível 1, dez minutos no Kindle acrescentam 30 minutos. Se ainda não houve gasto, o saldo chega a 45 minutos.
+Escolha onde ganhar pontos e onde gastá-los. Todo dia começa com 15 minutos livres para dividir entre os apps de gasto. Cada ponto ganho acrescenta um minuto. No nível 1, dez minutos no Kindle acrescentam 20 minutos. Se ainda não houve gasto, o saldo chega a 35 minutos. A leitura pontua com o leitor sozinho na tela e pelo menos um toque a cada 2 minutos. Biblioteca e loja dos leitores conhecidos não pontuam.
 
 ## Como começar
 
@@ -16,10 +16,10 @@ Escolha onde ganhar pontos e onde gastá-los. Todo dia começa com 15 minutos li
 
 | Nível | Tempo para ganhar 1 ponto | Pontos em 10 min | Saldo com os 15 min iniciais e sem gastos |
 | --- | --- | --- | --- |
-| 1 | 20 s | 30 | 45 min |
-| 2 | 24 s | 25 | 40 min |
-| 3 | 30 s | 20 | 35 min |
-| 4 | 40 s | 15 | 30 min |
+| 1 | 30 s | 20 | 35 min |
+| 2 | 40 s | 15 | 30 min |
+| 3 | 50 s | 12 | 27 min |
+| 4 | 60 s | 10 | 25 min |
 
 Toque no nível na tela inicial para escolher entre o plano semanal e um nível fixo. O modo automático começa no nível 1 quando o controle é ativado com um app de ganho. Ele muda a cada sete dias de calendário local e permanece no nível 4 ao chegar lá. O calendário continua correndo no modo manual. Voltar ao modo automático aplica o nível correspondente à data atual. As mudanças preservam os pontos já conquistados e o progresso parcial.
 

@@ -41,6 +41,74 @@ public final class UsageTrackerTest {
         System.out.println("Transições rápidas, tela apagada, bloqueio, duplicação, meia-noite e pausas OK");
         recovery();
         System.out.println("Recuperação do primeiro plano após reset, sem crédito retroativo e sem dupla contagem OK");
+        context();
+        System.out.println("Tela dividida, tela de leitura e toque recente OK");
+    }
+    /** Ganho só com o leitor sozinho, na tela de leitura e com toque recente. O resto vira espera. */
+    static void context(){
+        final String KINDLE="com.amazon.kindle",BOOK="com.amazon.kcp.reader.StandAloneBookReaderActivity",LIB="com.amazon.kcp.library.LibraryActivity";
+        Budget b=new Budget();b.enabled=true;b.earning.add("reader");b.earning.add(KINDLE);b.selected.add("video");
+        UsageTracker t=new UsageTracker();t.reset(0);
+        // Janela flutuante: o vídeo continua retomado quando o leitor entra. O leitor não pontua e o saldo cai.
+        t.consume(1000,RESUME,"video","V");t.consume(2000,RESUME,"reader","R");
+        assert t.current().equals("reader")&&t.beside().equals("video");
+        UsageTracker.post(b,t.finish(5000),0,0);
+        assert b.used()==4000&&b.learned()==0&&b.waiting.get("reader")==3000:"vídeo ao lado";
+        // O vídeo fecha e o leitor fica sozinho. Depois o leitor fecha e o app livre que dividia a tela assume.
+        t.consume(5000,STOP,"video","V");
+        assert t.beside().isEmpty();
+        t.consume(6000,RESUME,"free","F");t.consume(7000,PAUSE,"reader","R");
+        assert t.current().equals("free")&&t.beside().isEmpty();
+        UsageTracker.post(b,t.finish(8000),0,0);
+        assert b.used()==4000&&b.learned()==1000&&b.waiting.get("reader")==4000:"app livre ao lado";
+        // Na troca comum a pausa do anterior chega logo depois e a tela deixa de estar dividida.
+        t.consume(8000,RESUME,"reader","R");t.consume(8040,PAUSE,"free","F");
+        UsageTracker.post(b,t.finish(9040),0,0);
+        assert b.learned()==2000&&b.waiting.get("reader")==4040:"troca comum";
+        // Bloqueio limpa também o app ao lado.
+        t.consume(9100,RESUME,"video","V");t.consume(9200,LOCK,"android",null);
+        assert t.current().isEmpty()&&t.beside().isEmpty();
+        t.finish(9300);
+
+        // Leitor conhecido: antes de a tela de leitura aparecer no dia, tudo conta. Depois, só ela.
+        assert Readers.known(KINDLE)&&Readers.page(KINDLE,BOOK)&&!Readers.page(KINDLE,LIB)&&!Readers.page(KINDLE,null)&&!Readers.known("reader");
+        assert !Readers.page("com.adobe.reader","com.adobe.reader.AdobeReader")&&Readers.page("com.adobe.reader","com.adobe.reader.viewer.ARViewerActivity");
+        b=new Budget();b.enabled=true;b.earning.add(KINDLE);b.day=10;
+        t.reset(20000);
+        t.consume(20000,RESUME,KINDLE,LIB);t.consume(21000,RESUME,KINDLE,BOOK);t.consume(21010,PAUSE,KINDLE,LIB);
+        t.consume(23000,RESUME,KINDLE,LIB);t.consume(23010,PAUSE,KINDLE,BOOK);
+        UsageTracker.post(b,t.finish(26000),0,0);
+        assert b.learned()==3000&&b.waiting.get(KINDLE)==3000:"biblioteca depois do livro";
+        assert b.hold(KINDLE,LIB,"",26000,null)==Budget.MENU&&b.hold(KINDLE,BOOK,"",26000,null)==Budget.COUNTING
+            &&b.hold(KINDLE,BOOK,"video",26000,null)==Budget.SHARED;
+        b.rollover(11);
+        assert b.waiting.isEmpty()&&b.reading(KINDLE,LIB):"a regra recomeça no dia seguinte";
+
+        // Toque: sem prova de que o aparelho entrega o sinal, tudo conta. Com ela, cada toque vale GRACE.
+        Attention a=new Attention();long g=Attention.GRACE;
+        assert a.counted(0,5000)==5000;
+        a.touch(1000,false);
+        assert a.counted(g+2000,g+3000)==1000:"toque do próprio Pisco não prova o sinal";
+        a.touch(1000,true);
+        assert a.counted(1000,2000)==1000&&a.counted(g,g+2000)==1000&&a.counted(g+2000,g+3000)==0&&a.counted(5,5)==0;
+        a.wake(g+2500);
+        assert a.counted(g+2500,g+3000)==500:"desbloqueio vale como presença";
+        a.reset();
+        assert a.counted(g+2000,g+3000)==1000;
+        b=new Budget();b.enabled=true;b.earning.add("reader");
+        a.touch(100000,true);
+        t.reset(100000);t.consume(100000,RESUME,"reader","R");
+        UsageTracker.post(b,t.finish(100000+g+60000),0,0,a);
+        assert b.learned()==g&&b.waiting.get("reader")==60000:"dois minutos por toque";
+        assert b.hold("reader","R","",100000+g+60000,a)==Budget.IDLE;
+        a.touch(100000+g+60000,true);
+        UsageTracker.post(b,t.finish(100000+g+90000),0,0,a);
+        assert b.learned()==g+30000&&b.hold("reader","R","",100000+g+90000,a)==Budget.COUNTING:"volta com o toque";
+        // App de gasto não depende de toque.
+        b.selected.add("video");b.setBase(Budget.MIN*600);
+        t.consume(100000+g+90000,PAUSE,"reader","R");t.consume(100000+g+90000,RESUME,"video","V");
+        UsageTracker.post(b,t.finish(100000+3*g+90000),0,0,a);
+        assert b.used()==2*g:"vídeo parado gasta";
     }
     static final int RESUME=UsageTracker.RESUME,PAUSE=UsageTracker.PAUSE,STOP=UsageTracker.STOP,OFF=UsageTracker.SCREEN_OFF,
         ON=UsageTracker.SCREEN_ON,LOCK=UsageTracker.LOCK,UNLOCK=UsageTracker.UNLOCK;
@@ -69,7 +137,7 @@ public final class UsageTrackerTest {
             t.consume(1000,RESUME,"kindle","Reader");
             UsageTracker.post(b,t.finish(now),0,0);
         }
-        assert b.learned()==600000&&b.left()==45*Budget.MIN:"dez minutos após o reset";
+        assert b.learned()==600000&&b.left()==35*Budget.MIN:"dez minutos após o reset";
 
         // A busca longa recua LOOKBACK a partir do reset e não se repete sem outro reset.
         long day=3*UsageTracker.LOOKBACK;

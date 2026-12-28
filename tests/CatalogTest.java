@@ -34,7 +34,7 @@ public class CatalogTest {
         ok(b.earning.size()==2&&b.selected.contains("Social")&&!b.enabled,"atribuição não ativa o controle");
         try{b.assign(Arrays.asList("Kindle"),Arrays.asList("Kindle"));throw new AssertionError("duplo");}catch(IllegalArgumentException expected){}
         ok(b.earning.size()==2&&b.selected.size()==1,"conflito preserva a seleção anterior");
-        b.enabled=true;b.apply("Kindle",20000);b.apply("Social",Budget.MIN);
+        b.enabled=true;b.apply("Kindle",30000);b.apply("Social",Budget.MIN);
         b.assign(Arrays.asList("PDF"),Arrays.asList("Social","Game"));
         ok(b.enabled&&b.bonus==Budget.MIN&&b.used()==Budget.MIN,"reatribuir preserva saldo e consumo");
         b.assign(Collections.<String>emptyList(),Collections.<String>emptyList());

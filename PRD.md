@@ -10,7 +10,7 @@ O produto terá funcionado se, ao longo das semanas, a pessoa abrir menos vezes 
 
 ### Um dia com o Pisco
 
-Uma pessoa escolhe Kindle e um leitor de PDF para ganhar pontos. Escolhe Instagram e YouTube para gastar. Pela manhã, usa 8 dos 15 minutos iniciais no Instagram. Lê por 10 minutos no Kindle no nível 1 e soma 30. Agora tem 37 minutos para dividir. Se assistir a 12 minutos de vídeo, sobram 25 para qualquer um dos dois apps. Mapas e telefone ficam livres.
+Uma pessoa escolhe Kindle e um leitor de PDF para ganhar pontos. Escolhe Instagram e YouTube para gastar. Pela manhã, usa 8 dos 15 minutos iniciais no Instagram. Lê por 10 minutos no Kindle no nível 1 e soma 20. Agora tem 27 minutos para dividir. Se assistir a 12 minutos de vídeo, sobram 15 para qualquer um dos dois apps. Mapas e telefone ficam livres.
 
 ## 2. Decisões e hipóteses
 
@@ -19,20 +19,26 @@ Uma pessoa escolhe Kindle e um leitor de PDF para ganhar pontos. Escolhe Instagr
 | Aplicativos | O Pisco sugere os dois grupos a partir dos apps instalados. A pessoa confirma e pode mudar | Implementado, validar no aparelho |
 | Unidade | Um ponto libera um minuto no saldo compartilhado | Implementado |
 | Início do dia | 15 minutos, ajustáveis | Definido pelo usuário |
-| Primeiro nível | 10 minutos em app de ganho liberam 30 minutos | Definido pelo usuário |
+| Primeiro nível | 10 minutos em app de ganho liberam 20 minutos | Definido pelo usuário em 28/12/2026, depois de achar 30 minutos fácil demais |
 | Progressão | Reduzir a recompensa gradualmente ao longo das semanas | Definido pelo usuário |
-| Níveis seguintes | Liberar 25, 20 e 15 minutos. Permitir fixar um nível | Padrões implementados para validar |
+| Níveis seguintes | Liberar 15, 12 e 10 minutos. Permitir fixar um nível | Definido pelo usuário em 28/12/2026 |
 | Motivação | Olhos do Pisco na lateral, com consulta por toque e fala opcional | Implementado, validar no aparelho |
 | Jornada | Meta diária de 10 min, sequência de dias, níveis com nome e oito conquistas | Implementado, validar no piloto |
 | Perfil | Só o nome, guardado no aparelho. Sem conta, login ou sincronização, por decisão do usuário | Implementado |
 | Livros internos | Forma adicional de ganhar tempo | Implementada, validação física pendente |
 | Exercícios | Forma adicional de ganhar tempo | Fora da interface desde 27/12/2026, por decisão do usuário. Regras e testes preservados |
 
-A medição externa usa o tempo do app em primeiro plano com tela interativa e desbloqueada. Menus e páginas paradas entram nessa conta. O Pisco não acessa a conta da Amazon, não examina o conteúdo de outras telas e não comprova atenção ou compreensão.
+A medição externa usa o tempo do app em primeiro plano com tela interativa e desbloqueada. O gasto conta sempre que o app de gasto está visível, sozinho ou dividindo a tela. O ganho pede três sinais de contexto:
+
+- **Toque recente.** Cada toque na tela vale 2 minutos de leitura. Sem toque, a contagem espera. O Pisco percebe só que houve um toque, sem posição nem conteúdo. Se o aparelho não entregar esse sinal, a regra não se aplica.
+- **App sozinho.** Com tela dividida ou janela flutuante, o leitor não pontua.
+- **Tela de leitura.** No Kindle, Google Play Livros, Adobe Acrobat e ReadEra, biblioteca, loja e ajustes não pontuam depois que a tela do livro apareceu no dia. Os nomes das telas ainda não foram conferidos em aparelho. Outros leitores pontuam em qualquer tela.
+
+O tempo que não pontuou aparece em **Meu dia**, e a notificação diz o motivo da espera. Vídeo em miniatura sobre o leitor não é detectado. Quem vira a página pelos botões de volume precisa tocar na tela a cada 2 minutos. O Pisco não acessa a conta da Amazon, não examina o conteúdo de outras telas e não comprova atenção ou compreensão.
 
 ## 3. Experiência principal
 
-**Conhecer.** No primeiro uso, uma apresentação de três passos pede o nome, mostra a troca de 10 min de leitura por 30 min de saldo e deixa escolher os minutos iniciais entre 10, 15, 20 e 30. A pessoa pode pular. O botão final leva à seleção de apps.
+**Conhecer.** No primeiro uso, uma apresentação de três passos pede o nome, mostra a troca de 10 min de leitura por 20 min de saldo e deixa escolher os minutos iniciais entre 10, 15, 20 e 30. A pessoa pode pular. O botão final leva à seleção de apps.
 
 **Passear.** Com os apps escolhidos, a tela inicial escurece uma vez e um foco ilumina um elemento por vez: saldo, apps que rendem, apps que gastam, jornada e o botão do controle. Cada parada tem um balão de duas frases, **Próximo** e **Pular**. Tocar em qualquer ponto avança. O passeio não aparece sobre a seleção de apps nem sobre os acessos, e pode ser repetido em **Ajustes**.
 
@@ -42,7 +48,7 @@ A medição externa usa o tempo do app em primeiro plano com tela interativa e d
 
 **Retomar.** Só uma pausa pedida pela pessoa desliga o controle. Se o processo for encerrado, o Pisco retoma a contagem na próxima abertura. Se o Android revogar um acesso, a tela inicial mostra **Falta um acesso** e leva de volta à configuração.
 
-**Ganhar.** A pessoa abre o leitor diretamente ou usa **Ganhar agora**. Os pontos entram um a um conforme o tempo passa. No primeiro nível, bastam 20 segundos para o primeiro ponto. O usuário pode continuar em outro leitor sem perder o progresso diário.
+**Ganhar.** A pessoa abre o leitor diretamente ou usa **Ganhar agora**. Os pontos entram um a um conforme o tempo passa. No primeiro nível, bastam 30 segundos para o primeiro ponto. O usuário pode continuar em outro leitor sem perder o progresso diário.
 
 **Gastar.** O saldo cai durante o uso de qualquer app de gasto. O toque no personagem opcional mostra quanto resta. Na tela inicial, tocar no saldo abre **Meu dia**, com o tempo por app e os ganhos adicionais.
 
@@ -52,10 +58,10 @@ A medição externa usa o tempo do app em primeiro plano com tela interativa e d
 
 | Nível | Período automático | Para liberar 1 min | Ganho em 10 min | Saldo após 10 min sem gastos |
 |---|---|---:|---:|---:|
-| 1 | Dias 1 a 7 | 20 s | 30 min | 45 min |
-| 2 | Dias 8 a 14 | 24 s | 25 min | 40 min |
-| 3 | Dias 15 a 21 | 30 s | 20 min | 35 min |
-| 4 | A partir do dia 22 | 40 s | 15 min | 30 min |
+| 1 | Dias 1 a 7 | 30 s | 20 min | 35 min |
+| 2 | Dias 8 a 14 | 40 s | 15 min | 30 min |
+| 3 | Dias 15 a 21 | 50 s | 12 min | 27 min |
+| 4 | A partir do dia 22 | 60 s | 10 min | 25 min |
 
 O dia 1 é a data local da primeira ativação com um app de ganho. A contagem segue dias de calendário. Fixar um nível preserva os ganhos anteriores. Voltar ao modo automático aplica a semana corrente. O plano permanece no quarto nível depois de alcançá-lo.
 
@@ -84,7 +90,7 @@ Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações 
 | R03 | Recusar acesso de uso ou sobreposição | A contagem não começa. O usuário consegue retomar a configuração |
 | R04 | Usar dois apps de ganho por 10 s cada, no nível 1 | Somar 1 ponto. Completar 10 min no total gera 30 pontos |
 | R05 | Consumir 8 min em A e 7 min em B, com base de 15 e sem ganhos | Saldo zero para A e B. Apps neutros e leitores continuam acessíveis |
-| R06 | Zerar e usar leitor por 20 s, nível 1, sem fração pendente | Liberar 1 minuto para qualquer app de gasto |
+| R06 | Zerar e usar leitor por 30 s, nível 1, sem fração pendente | Liberar 1 minuto para qualquer app de gasto |
 | R07 | Bloquear a tela ou pausar o controle | Não computar o intervalo inativo. Validar a retomada no aparelho |
 | R08 | Virar o dia 7 para o dia 8 em automático | Renovar a base e exibir 25 pontos por 10 min. No modo fixo, manter a taxa escolhida |
 | R09 | Desativar o mascote e continuar monitorando | Não mostrar os olhos. O saldo continua funcionando e a pausa ainda aparece ao zerar |
@@ -98,12 +104,15 @@ Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações 
 | R17 | Abrir o Pisco com dados limpos | A apresentação aparece uma vez. Pular ou concluir não a mostra de novo. Voltar no primeiro passo sai do app sem pular |
 | R18 | Instalar por arquivo no Android 15 ou posterior e abrir o acesso ao uso | A chave aparece cinza. Ao voltar, o Pisco explica a configuração restrita e abre a página do app para liberar. Depois de liberar, o acesso é concedido e o passo conclui |
 | R19 | Concluir a escolha dos apps e os acessos pela primeira vez | O passeio aparece sobre a tela inicial, com o foco no saldo. Próximo percorre os elementos visíveis e rola a tela até cada um. Pular, Entendi ou Voltar encerram e ele não volta sozinho. Ajustes → Ver o passeio repete |
+| R20 | Deixar o leitor aberto sem tocar por mais de 2 min, com o sinal de toque disponível | Os pontos param e a notificação mostra **Contagem em espera**. Um toque retoma. **Meu dia** soma o tempo sem pontuar |
+| R21 | Abrir o leitor em janela flutuante ou tela dividida com outro app | O leitor não pontua. Se o outro app gasta saldo, o saldo cai |
+| R22 | No Kindle, abrir um livro e voltar à biblioteca | A biblioteca não pontua. Voltar ao livro retoma |
 
 Os critérios descrevem o comportamento esperado. O registro do que foi efetivamente testado está em `docs/VALIDACAO.md`.
 
 ## 6. Como avaliar o piloto
 
-A hipótese que mais vale testar é se a recompensa de 3 para 1 ajuda a iniciar a leitura sem aumentar o tempo gasto em distrações. Um limite de saldo acumulado continua em aberto. Na versão atual, 30 minutos de leitura no primeiro nível permitem 90 minutos adicionais.
+A hipótese que mais vale testar é se a recompensa de 2 para 1 ajuda a iniciar a leitura sem aumentar o tempo gasto em distrações. Um limite de saldo acumulado continua em aberto. Na versão atual, 30 minutos de leitura no primeiro nível permitem 60 minutos adicionais.
 
 | Pergunta | Medida proposta | Como obter no piloto |
 |---|---|---|

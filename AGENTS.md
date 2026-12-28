@@ -21,8 +21,8 @@ Trabalhe na raiz desta pasta. Responda em português brasileiro. O projeto é um
 ## Comportamento a preservar
 
 - O dia começa com 15 min por padrão. Os grupos de ganho e gasto são exclusivos. Os apps de gasto compartilham o saldo. O restante é neutro.
-- A leitura externa é estimada pelo primeiro plano desbloqueado. Não há leitura do conteúdo do Kindle ou confirmação de atenção. Dez minutos no nível 1 geram 30 min, com crédito unitário a cada 20 s. Preserve frações ao alternar de app.
-- O plano automático usa períodos de sete dias. A tabela 30, 25, 20 e 15 vale por dez minutos. Um nível pode ser fixado. O calendário do plano continua no modo fixo.
+- A leitura externa é estimada pelo primeiro plano desbloqueado, com o leitor sozinho na tela, um toque nos últimos 2 min e, nos leitores conhecidos, a tela do livro. Não há leitura do conteúdo do Kindle nem da posição dos toques. Dez minutos no nível 1 geram 20 min, com crédito unitário a cada 30 s. Preserve frações ao alternar de app.
+- O plano automático usa períodos de sete dias. A tabela 20, 15, 12 e 10 vale por dez minutos. Um nível pode ser fixado. O calendário do plano continua no modo fixo.
 - O usuário pode pausar o controle. Preserve o fundo creme quente, os olhos opcionais na lateral e a fala opcional do saldo. O fluxo principal dispensa importar arquivos.
 - A lógica roda no aparelho. Mantenha o consentimento explícito, a ponte do WebView limitada ao conteúdo local e os dados pessoais fora de logs compartilhados e commits.
 - As chaves de assinatura ficam fora do repositório. A variante Dev usa `br.com.capi.tempo.dev` e mantém os nomes completos das classes Java originais. Não altere o identificador da versão de referência para corrigir erro de instalação.

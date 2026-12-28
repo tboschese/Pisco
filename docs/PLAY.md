@@ -73,7 +73,7 @@ Descrição completa:
 >
 > Como funciona
 > • O Pisco encontra os seus apps de leitura e os de distração, e você confirma.
-> • Cada 10 minutos de leitura liberam 30 minutos no começo.
+> • Cada 10 minutos de leitura liberam 20 minutos no começo.
 > • O saldo vale para todos os apps de distração juntos. O resto do celular fica livre.
 > • Quando o saldo acaba, uma tela de pausa mostra quanto falta ler para voltar.
 >

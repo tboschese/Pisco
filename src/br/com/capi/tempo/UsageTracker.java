@@ -10,13 +10,19 @@ final class UsageTracker {
     static final long OVERLAP=2500,LOOKBACK=12*3600000L;
     private long cursor,lastEvent,origin;
     private String current="",activity="";
+    /**
+     * App que continuava retomado quando o atual entrou: tela dividida ou janela flutuante. Na troca comum a pausa
+     * do anterior chega em seguida e esvazia o campo. Uma pausa perdida se desfaz na próxima troca ou no bloqueio.
+     */
+    private String beside="",besideActivity="";
     /** stale pede a reconstrução do estado e seeding marca a consulta que a faz. held segura o tempo do app recuperado nela. */
     private boolean asleep,locked,stale,seeding,held;
     private final List<Span> pending=new ArrayList<>();
     static final class Span {
-        final String id;
+        /** cls é a tela do app e beside o outro app visível, vazio quando o app está sozinho. */
+        final String id,cls,beside;
         final long begin,end;
-        Span(String app,long at,long to){id=app;begin=at;end=to;}
+        Span(String app,String screen,String other,long at,long to){id=app;cls=screen;beside=other;begin=at;end=to;}
     }
     void reset(long now){
         cursor=lastEvent=origin=now;clear();pending.clear();locked=asleep=seeding=held=false;stale=true;
@@ -30,11 +36,14 @@ final class UsageTracker {
         stale=false;seeding=true;lastEvent=Long.MIN_VALUE;
         return Math.max(0,origin-LOOKBACK);
     }
-    private void clear(){current=activity="";}
+    private void clear(){current=activity=beside=besideActivity="";}
     String current(){return current;}
+    String activity(){return activity;}
+    String beside(){return beside;}
+    private static boolean same(String screen,String cls){return cls==null||screen.isEmpty()||screen.equals(cls);}
     private void advance(long time){
         if(time<=cursor)return;
-        if(!current.isEmpty()&&!asleep&&!locked&&!held)pending.add(new Span(current,cursor,time));
+        if(!current.isEmpty()&&!asleep&&!locked&&!held)pending.add(new Span(current,activity,beside,cursor,time));
         cursor=time;
     }
     void consume(long at,int type,String app,String cls){
@@ -54,9 +63,12 @@ final class UsageTracker {
                 if(asleep||locked||app==null){clear();return;}
                 // O app recuperado na reconstrução só conta depois do fim dessa consulta, que viu o aparelho desbloqueado.
                 held=old&&seeding;
+                if(!current.isEmpty()&&!current.equals(app)){beside=current;besideActivity=activity;}
                 current=app;activity=cls==null?"":cls;return;
             default:
-                if(current.equals(app)&&(cls==null||activity.isEmpty()||activity.equals(cls)))clear();
+                // Sai o app da frente e o que dividia a tela assume. Sai o do lado e o da frente fica sozinho.
+                if(current.equals(app)&&same(activity,cls)){current=beside;activity=besideActivity;beside=besideActivity="";}
+                else if(beside.equals(app)&&same(besideActivity,cls))beside=besideActivity="";
         }
     }
     List<Span> finish(long end){
@@ -66,7 +78,23 @@ final class UsageTracker {
     static boolean safeGap(long wall,long elapsed){
         return wall>=0&&elapsed>=0&&elapsed<=30000&&Math.abs(wall-elapsed)<=1500;
     }
-    static void post(Budget b,List<Span> spans,long midnight,long since){
-        for(Span s:spans)b.apply(s.id,s.end-Math.max(Math.max(midnight,since),s.begin));
+    static void post(Budget b,List<Span> spans,long midnight,long since){post(b,spans,midnight,since,null);}
+    /**
+     * O gasto conta com o app na frente ou dividindo a tela. O ganho pede o app sozinho, na tela de leitura
+     * e com toque recente. O resto do tempo no app que rende fica registrado como espera.
+     */
+    static void post(Budget b,List<Span> spans,long midnight,long since,Attention a){
+        for(Span s:spans){
+            long from=Math.max(Math.max(midnight,since),s.begin),ms=s.end-from;
+            if(ms<=0)continue;
+            boolean shared=!s.beside.isEmpty();
+            if(b.selected.contains(s.id))b.apply(s.id,ms);
+            else if(shared&&b.selected.contains(s.beside)){b.apply(s.beside,ms);b.skip(s.id,ms);}
+            else if(!b.earning.contains(s.id)){if(shared)b.skip(s.beside,ms);}
+            else{
+                long good=shared||!b.reading(s.id,s.cls)?0:a==null?ms:a.counted(from,s.end);
+                b.apply(s.id,good);b.skip(s.id,ms-good);
+            }
+        }
     }
 }

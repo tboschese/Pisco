@@ -9,7 +9,7 @@ O Pisco é um app para Android que troca tempo de leitura por tempo em apps de d
 | Acesso | Para que serve | O que o Pisco não faz |
 |---|---|---|
 | Acesso aos dados de uso | Saber qual app está em primeiro plano e por quanto tempo, para somar pontos nos apps de leitura e descontar saldo nos apps de distração que você escolheu | Não lê o conteúdo de nenhum app, nem o que você digita, vê ou lê dentro deles |
-| Aparecer sobre outros apps | Mostrar a tela de pausa quando o saldo acaba e, se você ligar, os olhos com o saldo na lateral | Não captura a tela nem os toques feitos em outros apps |
+| Aparecer sobre outros apps | Mostrar a tela de pausa quando o saldo acaba e, se você ligar, os olhos com o saldo na lateral. Com o controle ativo, o Pisco também percebe que houve um toque na tela, para não pontuar leitura com o aparelho parado | Não captura a tela. Não sabe onde foi o toque nem o que foi tocado. Guarda só o horário do último toque, na memória, sem salvar |
 | Notificações (opcional) | Mostrar o saldo enquanto o controle está ativo e um botão para pausar | Não envia mensagens promocionais |
 | Lista de apps instalados que podem ser abertos | Sugerir quais apps rendem pontos e quais gastam saldo, e mostrar a lista para você escolher | Não envia a lista para fora do aparelho |
 

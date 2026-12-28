@@ -5,12 +5,17 @@ import java.util.*;
 final class Budget {
     static final long MIN=60000L;
     final Map<String,Long> usage=new HashMap<>(), reading=new HashMap<>();
+    /** Tempo de hoje em app que rende sem pontuar: parado, fora do livro ou dividindo a tela. */
+    final Map<String,Long> waiting=new HashMap<>();
+    /** Leitores em que a tela de leitura já apareceu hoje. Não é salvo. */
+    final Set<String> strict=new HashSet<>();
+    static final int COUNTING=0,IDLE=1,MENU=2,SHARED=3;
     final Set<String> selected=new LinkedHashSet<>(), earning=new LinkedHashSet<>(), credited=new HashSet<>();
     long day, base=15*MIN, bonus, appBonus, progress, start, excess;
     boolean enabled;
     final Journal journal=new Journal();
     int mode=0; // Automatic when 0, fixed otherwise.
-    static final int[] RATIOS={300,250,200,150};
+    static final int[] RATIOS={200,150,120,100};
 
     static long sum(Map<String,Long> amounts){
         long n=0;for(long x:amounts.values())n+=x;return n;
@@ -25,7 +30,7 @@ final class Budget {
     boolean rollover(long today){
         if(day==today)return false;
         journal.close(day,learned(),used(),bonus/MIN);
-        day=today;usage.clear();reading.clear();credited.clear();
+        day=today;usage.clear();reading.clear();waiting.clear();strict.clear();credited.clear();
         bonus=appBonus=progress=excess=0;
         return true;
     }
@@ -61,6 +66,24 @@ final class Budget {
             long spent=Math.min(ms,left());
             if(spent>0)usage.merge(id,spent,Long::sum);
         }
+    }
+    void skip(String id,long ms){
+        if(enabled&&id!=null&&ms>0&&earning.contains(id))waiting.merge(id,ms,Long::sum);
+    }
+    /**
+     * Leitor conhecido só pontua na tela de leitura, e a regra só vale depois de essa tela aparecer no dia.
+     * Assim um nome de tela que mudou numa atualização do leitor não zera o ganho.
+     */
+    boolean reading(String id,String cls){
+        if(!Readers.known(id))return true;
+        if(Readers.page(id,cls)){strict.add(id);return true;}
+        return !strict.contains(id);
+    }
+    /** Por que o app que rende, aberto agora, não está pontuando. COUNTING quando está. */
+    int hold(String id,String cls,String beside,long now,Attention a){
+        if(beside!=null&&!beside.isEmpty())return SHARED;
+        if(!reading(id,cls))return MENU;
+        return a!=null&&a.counted(now-1,now)==0?IDLE:COUNTING;
     }
     boolean credit(String id,int minutes) {
         if(minutes<1||minutes>100000||id==null||id.length()>300||id.isEmpty()||!credited.add(id))return false;

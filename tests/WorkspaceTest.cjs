@@ -49,4 +49,12 @@ assert.match(main,/!again&&\(control\.toured\|\|!control\.onboarded\|\|!control\
 assert.match(main,/onBackPressed\(\)\{\s*if\(tour!=null\)\{tour\.finish\(\);return;\}/);
 assert.match(read("src/br/com/capi/tempo/Control.java"),/putBoolean\("toured",toured\)/);
 assert.match(read("src/br/com/capi/tempo/QuickPanel.java"),/"Ver o passeio"[\s\S]*host\.tour\(true\)/);
-console.log("Configuração do VS Code, isolamento do manifesto Dev, orientação de configuração restrita, pacote da Play e passeio guiado OK");
+// Sinal de toque: janela que só ouve toques de fora, prova pelo toque alheio e remoção ao encerrar.
+const service=read("src/br/com/capi/tempo/FocusService.java");
+assert.match(service,/FLAG_NOT_TOUCH_MODAL\s*\|WindowManager\.LayoutParams\.FLAG_WATCH_OUTSIDE_TOUCH/);
+assert.match(service,/ACTION_OUTSIDE\)\s*control\.attention\.touch\(System\.currentTimeMillis\(\),Build\.VERSION\.SDK_INT<31\|\|\(e\.getX\(\)==0&&e\.getY\(\)==0\)\)/);
+assert.match(service,/control\.attention\.reset\(\);dark=true;watch\(\);/);
+assert.match(service,/removeViewImmediate\(watcher\)/);
+assert.match(read("src/br/com/capi/tempo/Control.java"),/UsageTracker\.post\(b,spans,midnight,changed,attention\)/);
+assert.match(read("docs/PRIVACIDADE.md"),/Não sabe onde foi o toque/);
+console.log("Configuração do VS Code, isolamento do manifesto Dev, orientação de configuração restrita, pacote da Play, passeio guiado e sinal de toque OK");
