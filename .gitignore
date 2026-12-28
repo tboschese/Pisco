@@ -21,3 +21,5 @@
 # Os binários e arquivos históricos acompanham o pacote local.
 /releases/
 /historico/
+# Áreas de trabalho locais de agentes.
+/.claude/
