@@ -4,7 +4,8 @@ import java.util.*;
 
 /** Splits a poll at Android's foreground changes, rather than assigning the full poll to one app. */
 final class UsageTracker {
-    static final int RESUME=1,PAUSE=2,SCREEN_OFF=15,SCREEN_ON=16,LOCK=17,UNLOCK=18,STOP=23,DESTROY=24,SHUTDOWN=26,STARTUP=27;
+    /** Códigos de UsageEvents.Event. 15 é SCREEN_INTERACTIVE, tela acesa, e 16 é SCREEN_NON_INTERACTIVE. */
+    static final int RESUME=1,PAUSE=2,SCREEN_ON=15,SCREEN_OFF=16,LOCK=17,UNLOCK=18,STOP=23,DESTROY=24,SHUTDOWN=26,STARTUP=27;
     /** Sobreposição entre consultas seguidas e alcance da busca única feita depois de um reset. */
     static final long OVERLAP=2500,LOOKBACK=12*3600000L;
     private long cursor,lastEvent,origin;

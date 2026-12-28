@@ -80,6 +80,8 @@ O monitor exige tela interativa e desbloqueada. Eventos de bloqueio, tela apagad
 
 **Risco conhecido.** Antes, o reset descartava para sempre a retomada do app que já estava aberto e a contagem só voltava em uma nova retomada. Acontecia após lacuna superior a 30 s, falha de consulta ou quando uma consulta ainda bloqueada caía entre a retomada e o aviso de desbloqueio. A lógica foi corrigida e está coberta por `UsageTrackerTest` e `ReplayTest`, sem aparelho. Falta confirmar no telefone a ordem real dos eventos no desbloqueio, se o travamento do emulador tinha essa causa e o tempo da busca de 12 h. Qualquer ajuste continua proibido de criar crédito ou gasto retroativo em períodos bloqueados ou desconhecidos.
 
+Os códigos de tela do rastreador estavam trocados em relação a `UsageEvents.Event` da plataforma 36, em que 15 é tela interativa e 16 é não interativa. Um evento de tela acesa posterior ao último reset marcava a tela como apagada e recusava as retomadas até o reset seguinte. É provável em desbloqueio rápido, ainda sem confirmação no aparelho. Os códigos foram corrigidos.
+
 A pausa usa `TYPE_APPLICATION_OVERLAY`. A partir do Android 11 a janela cobre também as barras do sistema e o conteúdo recua pelos insets. Não suspende o pacote de terceiros. Os olhos aparecem quando o recurso está ativo, o app pertence a um grupo e a pausa não está sendo mostrada. `Sidekick` prefere voz pt-BR sem rede e mantém a informação visual se a voz estiver indisponível.
 
 ## 5. Persistência e compatibilidade

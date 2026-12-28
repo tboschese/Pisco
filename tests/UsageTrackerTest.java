@@ -18,10 +18,11 @@ public final class UsageTrackerTest {
         UsageTracker.post(b,t.finish(2800),0,0);
         assert b.used()==400&&b.learned()==1000:"split";
         t.consume(2700,1,"c","B");
-        t.consume(2900,15,"android",null);
+        // Na plataforma 16 é a tela apagada e 15 a tela acesa. Os dois códigos estavam trocados aqui e no rastreador.
+        t.consume(2900,16,"android",null);
         t.consume(3000,1,"a","X");
         assert t.current().isEmpty();
-        t.consume(3500,16,"android",null);
+        t.consume(3500,15,"android",null);
         t.consume(3600,17,"android",null);
         t.consume(3700,1,"a","X");
         assert t.current().isEmpty();
@@ -50,6 +51,7 @@ public final class UsageTrackerTest {
     }
     /** P0-02. Depois de um reset o app que já estava aberto volta a contar, sempre a partir do reset. */
     static void recovery(){
+        assert ON==15&&OFF==16&&LOCK==17&&UNLOCK==18&&RESUME==1&&PAUSE==2&&STOP==23:"códigos de UsageEvents.Event";
         // Lacuna longa com o leitor aberto o tempo todo. O RESUME antigo volta em toda consulta e conta uma vez só.
         Budget b=new Budget();b.enabled=true;b.earning.add("kindle");
         UsageTracker t=new UsageTracker();
