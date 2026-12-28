@@ -5,7 +5,7 @@ A ordem abaixo é uma proposta para o próximo ciclo. Itens em aberto não devem
 | ID | Entrega | Critério de conclusão |
 |---|---|---|
 | P0-01 | Instalar no Samsung e diagnosticar o erro genérico | Registrar o resultado de `bash dev.sh install`, código de falha ou abertura do Pisco Dev. Separar o resultado da variante Dev do APK anteriormente enviado |
-| P0-02 | Investigar perda de contagem após atraso | Reproduzir com eventos atrasados e pausa superior a 30 s. Validar recuperação sem crédito em tela bloqueada, sem dupla contagem e sem inventar tempo desconhecido |
+| P0-02 | Validar no aparelho a correção da perda de contagem após atraso | Causa reproduzida e corrigida na lógica: o reset descartava a retomada do app já aberto. Agora uma busca única de 12 h refaz o primeiro plano, sem crédito anterior ao reset, em tela bloqueada ou repetido. Falta no telefone: leitor aberto durante lacuna superior a 30 s, desbloqueio por digital e por senha voltando ao leitor, e tempo da busca longa |
 | P0-03 | Validar a troca de tempo no aparelho | Testar Kindle e um leitor de PDF, dois apps de consumo, pausa ao esgotar saldo e retorno à leitura |
 | P1-01 | Atualizar Meu dia ao voltar com o diálogo aberto | Mostrar o mesmo saldo do painel sem ter que fechar e reabrir a janela. Evitar divergência de 1 s por arredondamento |
 | P1-02 | Verificar exercícios e leitura interna | Validar sensores no WebView, pergunta de PDF e comportamento de treino duplicado entre métodos |
