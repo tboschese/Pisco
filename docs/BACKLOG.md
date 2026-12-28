@@ -12,7 +12,6 @@ A ordem abaixo é uma proposta para o próximo ciclo. Itens em aberto não devem
 | P1-03 | Tornar o estado do serviço inequívoco | Feito no emulador: acesso revogado aparece na tela inicial e o controle retoma ao reabrir o Pisco. Falta voltar sozinho depois de reiniciar o aparelho, sem abrir o app, e validar no Samsung |
 | P1-04 | Validar a configuração guiada no Samsung | Conferir se o atalho abre a página do Pisco em cada acesso, se a volta automática funciona na One UI e se os textos batem com os nomes das telas |
 | P1-05 | Ajustar as sugestões automáticas com apps reais | Conferir no aparelho o que entra em cada grupo. Corrigir a lista de apps livres e os pacotes conhecidos conforme os erros observados |
-| P1-06 | Decidir o login com Google | Hoje o perfil guarda só o nome e o endereço de uma conta do aparelho. Login autenticado pede cliente OAuth criado pelo dono do projeto, permissão de internet e definição do que sincronizar. Alternativa sem servidor: backup automático do Android na conta Google |
 | P1-07 | Validar a jornada no piloto | Conferir a sequência na virada do dia no aparelho e se a meta de 10 min faz sentido. Ajustar nomes dos níveis e conquistas |
 | P2-01 | Avaliar a curva de incentivos | Comparar distrações e leitura durante o piloto. Só alterar os níveis ou criar um teto após avaliar o uso |
 | P2-02 | Definir publicação e continuidade da assinatura | Decidir o identificador e a guarda da chave de distribuição antes de lançar uma versão de uso contínuo |

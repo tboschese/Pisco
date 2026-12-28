@@ -24,8 +24,8 @@ final class Control {
     private String observed="";
     /** wanted guarda a intenção da pessoa. Só uma pausa explícita desliga. */
     volatile boolean connected,pet,voice,wanted,onboarded;
-    /** Perfil local. A conta é só o endereço escolhido no aparelho, sem autenticação. */
-    volatile String profileName="",profileAccount="";
+    /** Nome do perfil, guardado só no aparelho. */
+    volatile String profileName="";
     private Control(Context context){
         ctx=context;prefs=ctx.getSharedPreferences("control",0);
         boolean migrated=prefs.contains("exchangeBase");
@@ -46,7 +46,7 @@ final class Control {
         b.journal.load(prefs.getString("journal",""));
         b.rollover(LocalDate.now().toEpochDay());
         if(!migrated)b.setBase(15*Budget.MIN);
-        profileName=prefs.getString("profileName","");profileAccount=prefs.getString("profileAccount","");
+        profileName=prefs.getString("profileName","");
         onboarded=prefs.getBoolean("onboarded",false)||!b.selected.isEmpty()||!b.earning.isEmpty();
         try{
             JSONObject map=new JSONObject(prefs.getString("names","{}"));
@@ -72,7 +72,7 @@ final class Control {
             .putLong("appBonus",b.appBonus).putLong("progress100",b.progress).putLong("excess",b.excess)
             .putLong("planStart",b.start).putInt("levelMode",b.mode)
             .putBoolean("pet",pet).putBoolean("voice",voice).putBoolean("wanted",wanted)
-            .putBoolean("onboarded",onboarded).putString("profileName",profileName).putString("profileAccount",profileAccount)
+            .putBoolean("onboarded",onboarded).putString("profileName",profileName).remove("profileAccount")
             .putString("journal",b.journal.save())
             .putStringSet("selected",new HashSet<>(b.selected)).putStringSet("credited",new HashSet<>(b.credited))
             .putStringSet("earning",new HashSet<>(b.earning)).putString("names",new JSONObject(chosenNames).toString())
@@ -144,18 +144,12 @@ final class Control {
         persist();
     }
     synchronized void want(boolean on){wanted=on;persist();}
-    synchronized void profile(String name,String account){
+    synchronized void profile(String name){
         String clean=name==null?"":name.trim();
-        profileName=clean.length()>24?clean.substring(0,24):clean;
-        profileAccount=account==null?"":account.trim();persist();
+        profileName=clean.length()>24?clean.substring(0,24):clean;persist();
     }
     synchronized void finishOnboarding(){onboarded=true;persist();}
-    /** Primeiro nome provável a partir do endereço da conta. */
-    static String nameFrom(String email){
-        if(email==null)return "";
-        String part=email.split("@")[0].split("[._+0-9-]")[0];
-        return part.isEmpty()?"":part.substring(0,1).toUpperCase(Locale.ROOT)+part.substring(1).toLowerCase(Locale.ROOT);
-    }
+
     synchronized void choose(boolean earn,Set<String> ids){
         today();
         if(!labels.keySet().containsAll(ids))throw new IllegalArgumentException();

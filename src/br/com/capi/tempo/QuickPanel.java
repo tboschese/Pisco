@@ -522,17 +522,7 @@ final class QuickPanel extends ScrollView {
         LinearLayout me=card(page.rows,PAPER,8);
         add(me,text("Perfil",17,INK,true),0);
         EditText name=add(me,nameField(data.profileName),10);
-        final String[] account={data.profileAccount};
-        TextView linked=add(me,text("",13,MUTED,false),9);
-        Button google=add(me,action("",LILAC,INK,null),10);
-        Runnable show=()->{
-            linked.setText(account[0].isEmpty()?"Sem conta vinculada. O perfil fica só neste aparelho.":"Conta: "+account[0]+". Usada só para identificar o perfil neste aparelho.");
-            google.setText(account[0].isEmpty()?"Usar minha conta do Google":"Trocar de conta");
-        };
-        show.run();
-        google.setOnClickListener(v->host.pickAccount(email->{
-            account[0]=email;if(name.getText().toString().trim().isEmpty())name.setText(Control.nameFrom(email));show.run();
-        }));
+        add(me,text("Aparece na saudação da tela inicial. Fica só neste aparelho.",13,MUTED,false),9);
         LinearLayout base=card(page.rows,PAPER,10);
         add(base,text("Minutos iniciais por dia",17,INK,true),0);
         add(base,text("Saldo que você recebe todo dia antes de ganhar pontos.",13,MUTED,false),3);
@@ -569,7 +559,7 @@ final class QuickPanel extends ScrollView {
             int m;try{m=Integer.parseInt(minutes.getText().toString());}catch(Exception e){m=-1;}
             if(m<0||m>1440){minutes.setError("Escolha de 0 a 1440 minutos");return;}
             data.options(m,pet.isChecked(),voice.isChecked());
-            data.profile(name.getText().toString(),account[0]);
+            data.profile(name.getText().toString());
             page.dlg.dismiss();update();
         });
         page.dlg.show();

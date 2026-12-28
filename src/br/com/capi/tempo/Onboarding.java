@@ -18,11 +18,11 @@ final class Onboarding {
     private final Button next;
     private final TextView back;
     private int step,base;
-    private String name,account;
+    private String name;
     private EditText field;
     Onboarding(QuickPanel panel){
         q=panel;host=q.host;
-        name=q.data.profileName;account=q.data.profileAccount;
+        name=q.data.profileName;
         base=(int)(q.data.b.base/Budget.MIN);
         dlg=new Dialog(host,android.R.style.Theme_Material_Light_NoActionBar);
         LinearLayout body=q.box(false);body.setBackgroundColor(CREAM);
@@ -84,10 +84,7 @@ final class Onboarding {
         LinearLayout me=card(PAPER);
         q.add(me,q.text("Como posso te chamar?",17,INK,true),0);
         field=q.add(me,q.nameField(name),10);
-        q.add(me,q.action(account.isEmpty()?"Usar minha conta do Google":"Conta: "+account,LILAC,INK,v->host.pickAccount(email->{
-            keep();account=email;if(name.trim().isEmpty())name=Control.nameFrom(email);render();
-        })),10);
-        q.add(me,q.text("Opcional. O Pisco guarda só o nome e o endereço da conta, neste aparelho. Não pede senha, não lê e-mails e não envia dados.",13,MUTED,false),10);
+        q.add(me,q.text("Opcional. O nome fica só neste aparelho.",13,MUTED,false),10);
     }
     private void how(){
         title("Ler vira tempo livre","Você lê onde já lê hoje. O Pisco conta o tempo e libera saldo.");
@@ -136,7 +133,7 @@ final class Onboarding {
     /** Guarda o perfil e marca a apresentação como vista. Ao concluir, segue para a seleção de apps. */
     private void finish(boolean done){
         keep();
-        q.data.profile(name,account);
+        q.data.profile(name);
         if(done)q.data.options(base,q.data.pet,q.data.voice);
         q.data.finishOnboarding();
         dlg.dismiss();q.update();

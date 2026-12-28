@@ -36,17 +36,6 @@ public final class MainActivity extends Activity {
         panel=new QuickPanel(this,control);root.addView(panel);
         if(!control.onboarded)root.post(()->{if(!isFinishing()&&!isDestroyed())new Onboarding(panel).show();});
     }
-    private java.util.function.Consumer<String> accountPicked;
-    /** Seletor de contas do próprio Android. Devolve só o endereço escolhido, sem senha, token ou acesso à conta. */
-    void pickAccount(java.util.function.Consumer<String> done){
-        accountPicked=done;
-        try{
-            startActivityForResult(android.accounts.AccountManager.newChooseAccountIntent(null,null,new String[]{"com.google"},null,null,null,null),77);
-        }catch(RuntimeException e){
-            accountPicked=null;
-            Toast.makeText(this,"Não consegui abrir as contas do aparelho. Digite seu nome.",Toast.LENGTH_LONG).show();
-        }
-    }
     private void closeFull(boolean error){
         WebView old=view;
         view=null; visible=false;
@@ -135,11 +124,6 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
-        if(request==77){
-            java.util.function.Consumer<String> done=accountPicked;accountPicked=null;
-            String email=result==RESULT_OK&&data!=null?data.getStringExtra(android.accounts.AccountManager.KEY_ACCOUNT_NAME):null;
-            if(done!=null&&email!=null&&!email.isEmpty())done.accept(email);
-        }
         if(request==42&&picker!=null){
             Uri uri=result==RESULT_OK&&data!=null?data.getData():null;
             picker.onReceiveValue(uri!=null&&"content".equals(uri.getScheme())?new Uri[]{uri}:null);picker=null;

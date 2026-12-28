@@ -24,7 +24,7 @@ Uma pessoa escolhe Kindle e um leitor de PDF para ganhar pontos. Escolhe Instagr
 | Níveis seguintes | Liberar 25, 20 e 15 minutos. Permitir fixar um nível | Padrões implementados para validar |
 | Motivação | Olhos do Pisco na lateral, com consulta por toque e fala opcional | Implementado, validar no aparelho |
 | Jornada | Meta diária de 10 min, sequência de dias, níveis com nome e oito conquistas | Implementado, validar no piloto |
-| Perfil | Nome e, se a pessoa quiser, o endereço de uma conta Google do aparelho. Sem autenticação nem sincronização | Implementado. Login real em aberto |
+| Perfil | Só o nome, guardado no aparelho. Sem conta, login ou sincronização, por decisão do usuário | Implementado |
 | Livros internos | Forma adicional de ganhar tempo | Implementada, validação física pendente |
 | Exercícios | Forma adicional de ganhar tempo | Fora da interface desde 27/12/2026, por decisão do usuário. Regras e testes preservados |
 
