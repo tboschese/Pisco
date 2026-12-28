@@ -56,7 +56,13 @@ case "${1:-help}" in
       echo "Instalando Pisco Dev em $serial"
       adb -s "$serial" install -r build/Pisco-Dev.apk
     fi ;;
+  bundle)
+    check_tests
+    check_sdk
+    command -v jarsigner >/dev/null || fail "Falta jarsigner no JDK."
+    bash test.sh
+    bash bundle.sh ;;
   devices) check_adb; adb devices -l ;;
-  help|-h|--help) echo 'bash dev.sh {check|test|build|devices|install}' ;;
+  help|-h|--help) echo 'bash dev.sh {check|test|build|bundle|devices|install}' ;;
   *) fail "Opção inválida. Use bash dev.sh help." ;;
 esac

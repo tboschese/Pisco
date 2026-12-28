@@ -119,6 +119,7 @@ GPX e TCX são processados no aparelho. `rules.js` filtra intervalos positivos d
 ## 7. Compilação e segurança operacional
 
 - `dev.sh` reúne diagnóstico, testes e instalação. `scripts/env.sh` resolve as ferramentas no Mac ou Linux. `scripts/manifest-dev.sh` produz uma cópia do manifesto com identificador de desenvolvimento, nome Pisco Dev e componentes Java completos.
+- `bundle.sh` gera `build/Pisco.aab` para a Google Play com `aapt2 link --proto-format`, D8 e bundletool, assina com a chave de upload guardada fora do repositório e valida pacote, identificador e ausência de depuração. `bash dev.sh bundle` roda os testes antes. O roteiro está em `docs/PLAY.md`.
 - `build.sh` chama AAPT2, compilador Java, D8, zipalign e apksigner. A variante Dev mantém a definição original de classes. Antes de publicar o APK local em `build/`, o script verifica assinatura, alinhamento, pacote e atividade inicial.
 - O AndroidManifest declara dados de uso, sobreposição, serviço em primeiro plano de uso especial e notificações. O APK original não solicita internet ou serviço de Acessibilidade. Preserve a explicação e a revogação das permissões.
 - As fontes, mapas de caracteres e dependências de PDF mantêm as respectivas licenças em `assets/`. Os binários anteriores ficam separados. A chave de teste é gerada localmente e não faz parte da entrega.

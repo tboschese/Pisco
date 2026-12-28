@@ -17,6 +17,7 @@
 | Meu dia, Níveis e Ajustes | Páginas em tela cheia no lugar dos diálogos do sistema | Manter a mesma linguagem visual e mostrar o uso por app com ícone e barra |
 | Primeiro uso | Apresentação de três passos antes da seleção de apps | Explicar a troca e escolher o ritmo antes de pedir acessos |
 | Jornada | Meta de 10 min, sequência, níveis com nome e conquistas, sem mexer na regra do saldo | Dar motivo para voltar todo dia. A meta coincide com a medida do piloto, dias com 10 min de leitura |
+| Distribuição | Google Play, começando pelo teste interno | Em 28/12/2026 o usuário pediu que o app funcione só pela instalação. Por arquivo, o Android 15 trava o acesso ao uso e o Samsung dele não mostrou a opção de liberar. A orientação no setup fica como plano B |
 | Conta | Sem login. O perfil tem só o nome | O usuário descartou o login com Google em 27/12/2026. O seletor de contas testado nessa data foi removido |
 | Ambiente | Fontes 0.4.0 e pacote Dev separado | A chave de assinatura usada anteriormente não acompanha o arquivo de fontes |
 

@@ -42,6 +42,7 @@ A compilação usa as ferramentas do Android diretamente. As telas principais s�
 |---|---|---|
 | `releases/Pisco-0.4.0.apk` | Cópia exata do instalador entregue | `br.com.capi.tempo` |
 | `build/Pisco-Dev.apk` | Gerado por `bash dev.sh build`, para desenvolvimento local | `br.com.capi.tempo.dev` |
+| `build/Pisco.aab` | Gerado por `bash dev.sh bundle`, para enviar à Google Play. Veja [PLAY.md](docs/PLAY.md) | `br.com.capi.tempo` |
 | `build/Pisco.apk` | Gerado por `bash build.sh`, para testar o identificador original em um ambiente limpo | `br.com.capi.tempo` |
 
 O **Pisco Dev** mantém os mesmos fontes Java e usa outro identificador e nome de exibição. Configure as permissões e seleções dentro dele. Pause o monitoramento da outra cópia durante o teste para evitar duas sobreposições. A variante Dev ainda precisa ser validada em Android.

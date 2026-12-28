@@ -29,4 +29,13 @@ assert.match(read("src/br/com/capi/tempo/Access.java"),/PACKAGE_SOURCE_LOCAL_FIL
 assert.match(read("src/br/com/capi/tempo/Setup.java"),/Permitir configurações restritas/);
 assert.match(read("src/br/com/capi/tempo/Setup.java"),/pending==step\|\|locked\(\)/);
 assert.match(read("src/br/com/capi/tempo/MainActivity.java"),/ACTION_APPLICATION_DETAILS_SETTINGS/);
-console.log("Configuração do VS Code, isolamento do manifesto Dev e orientação de configuração restrita OK");
+// Pacote da Play: identificador de referência, download conferido e nenhuma senha no script.
+const bundle=read("bundle.sh");
+assert.match(bundle,/^package=br\.com\.capi\.tempo$/m);
+assert.match(bundle,/TOOL_SHA=[0-9a-f]{64}/);
+assert.match(bundle,/shasum -a 256 -c/);
+assert.match(bundle,/-storepass:file "\$PASS"/);
+assert.doesNotMatch(bundle,/pass:android|-storepass \S|--ks-pass/);
+assert.match(read("dev.sh"),/bundle\)[\s\S]*bash test\.sh\s+bash bundle\.sh/);
+assert.match(read(".gitignore"),/^\*\.p12$/m);
+console.log("Configuração do VS Code, isolamento do manifesto Dev, orientação de configuração restrita e pacote da Play OK");
