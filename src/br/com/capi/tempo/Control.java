@@ -23,7 +23,9 @@ final class Control {
     private long saved,changed;
     private String observed="";
     /** wanted guarda a intenção da pessoa. Só uma pausa explícita desliga. */
-    volatile boolean connected,pet,voice,wanted;
+    volatile boolean connected,pet,voice,wanted,onboarded;
+    /** Perfil local. A conta é só o endereço escolhido no aparelho, sem autenticação. */
+    volatile String profileName="",profileAccount="";
     private Control(Context context){
         ctx=context;prefs=ctx.getSharedPreferences("control",0);
         boolean migrated=prefs.contains("exchangeBase");
@@ -40,8 +42,12 @@ final class Control {
         b.earning.removeAll(b.selected);
         b.credited.addAll(prefs.getStringSet("credited",Collections.emptySet()));
         load("usage",b.usage);load("reading",b.reading);
+        // O histórico entra antes da virada, para o último dia usado ser arquivado.
+        b.journal.load(prefs.getString("journal",""));
         b.rollover(LocalDate.now().toEpochDay());
         if(!migrated)b.setBase(15*Budget.MIN);
+        profileName=prefs.getString("profileName","");profileAccount=prefs.getString("profileAccount","");
+        onboarded=prefs.getBoolean("onboarded",false)||!b.selected.isEmpty()||!b.earning.isEmpty();
         try{
             JSONObject map=new JSONObject(prefs.getString("names","{}"));
             Map<String,String> savedLabels=new HashMap<>();
@@ -66,6 +72,8 @@ final class Control {
             .putLong("appBonus",b.appBonus).putLong("progress100",b.progress).putLong("excess",b.excess)
             .putLong("planStart",b.start).putInt("levelMode",b.mode)
             .putBoolean("pet",pet).putBoolean("voice",voice).putBoolean("wanted",wanted)
+            .putBoolean("onboarded",onboarded).putString("profileName",profileName).putString("profileAccount",profileAccount)
+            .putString("journal",b.journal.save())
             .putStringSet("selected",new HashSet<>(b.selected)).putStringSet("credited",new HashSet<>(b.credited))
             .putStringSet("earning",new HashSet<>(b.earning)).putString("names",new JSONObject(chosenNames).toString())
             .putString("reading",new JSONObject(b.reading).toString()).putString("usage",new JSONObject(b.usage).toString()).apply();
@@ -136,6 +144,18 @@ final class Control {
         persist();
     }
     synchronized void want(boolean on){wanted=on;persist();}
+    synchronized void profile(String name,String account){
+        String clean=name==null?"":name.trim();
+        profileName=clean.length()>24?clean.substring(0,24):clean;
+        profileAccount=account==null?"":account.trim();persist();
+    }
+    synchronized void finishOnboarding(){onboarded=true;persist();}
+    /** Primeiro nome provável a partir do endereço da conta. */
+    static String nameFrom(String email){
+        if(email==null)return "";
+        String part=email.split("@")[0].split("[._+0-9-]")[0];
+        return part.isEmpty()?"":part.substring(0,1).toUpperCase(Locale.ROOT)+part.substring(1).toLowerCase(Locale.ROOT);
+    }
     synchronized void choose(boolean earn,Set<String> ids){
         today();
         if(!labels.keySet().containsAll(ids))throw new IllegalArgumentException();

@@ -8,6 +8,7 @@ final class Budget {
     final Set<String> selected=new LinkedHashSet<>(), earning=new LinkedHashSet<>(), credited=new HashSet<>();
     long day, base=15*MIN, bonus, appBonus, progress, start, excess;
     boolean enabled;
+    final Journal journal=new Journal();
     int mode=0; // Automatic when 0, fixed otherwise.
     static final int[] RATIOS={300,250,200,150};
 
@@ -23,6 +24,7 @@ final class Budget {
     long untilPoint(){return (100*MIN-progress+rate()-1)/rate();}
     boolean rollover(long today){
         if(day==today)return false;
+        journal.close(day,learned(),used(),bonus/MIN);
         day=today;usage.clear();reading.clear();credited.clear();
         bonus=appBonus=progress=excess=0;
         return true;

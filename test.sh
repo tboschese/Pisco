@@ -2,9 +2,10 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p build/tests
-java --module jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d build/tests src/br/com/capi/tempo/Budget.java tests/BudgetTest.java src/br/com/capi/tempo/UsageTracker.java tests/UsageTrackerTest.java src/br/com/capi/tempo/Readers.java src/br/com/capi/tempo/Catalog.java tests/CatalogTest.java
+java --module jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d build/tests src/br/com/capi/tempo/Budget.java src/br/com/capi/tempo/Journal.java tests/BudgetTest.java tests/JournalTest.java src/br/com/capi/tempo/UsageTracker.java tests/UsageTrackerTest.java src/br/com/capi/tempo/Readers.java src/br/com/capi/tempo/Catalog.java tests/CatalogTest.java
 java -cp build/tests br.com.capi.tempo.BudgetTest
 java -cp build/tests br.com.capi.tempo.CatalogTest
+java -cp build/tests br.com.capi.tempo.JournalTest
 node --check assets/app.js
 node tests/PlanTest.cjs
 node tests/BridgeTest.cjs
