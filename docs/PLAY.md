@@ -36,7 +36,7 @@ O identificador `br.com.capi.tempo` é definitivo desde a criação do app no Co
 ### Estado em 28/12/2026
 
 - App criado no Console com o nome Pisco e a proteção automática da Play ligada, que é o padrão.
-- Versão 7 (0.4.1), com o passeio guiado, publicada no teste interno depois da 6 (0.4.0). O próximo envio precisa de `PISCO_VERSION_CODE=8` ou maior.
+- Versão 8 (0.4.2) publicada no teste interno, depois da 6 (0.4.0) e da 7 (0.4.1). Ela traz o passeio guiado e a sugestão de apps restrita a pacotes conhecidos e jogos. O próximo envio precisa de `PISCO_VERSION_CODE=9` ou maior.
 - Lista de testadores "Teste interno Pisco" com uma conta. Link de participação: `https://play.google.com/apps/internaltest/4701477911686812713`.
 - Declarações salvas: política de privacidade, anúncios, detalhes do login, ID de publicidade, apps governamentais, recursos financeiros e apps de saúde. Segurança dos dados está em rascunho e depende do público-alvo.
 - Declarações pendentes: classificação de conteúdo, público-alvo e conteúdo, termos de comerciante e permissões de serviço em primeiro plano.
