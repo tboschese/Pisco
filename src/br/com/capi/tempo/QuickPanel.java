@@ -47,6 +47,12 @@ final class QuickPanel extends ScrollView {
     }
     /** Espaço elástico entre itens de uma linha. Altura zero para não esticar a linha. */
     void spacer(LinearLayout row){row.addView(new View(host),new LinearLayout.LayoutParams(0,0,1));}
+    /** Ilustração centralizada com a altura dada. */
+    View art(LinearLayout parent,String name,int fallbackMood,int height){
+        View v=Art.sticker(host,name,fallbackMood);
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(height));p.gravity=Gravity.CENTER_HORIZONTAL;
+        parent.addView(v,p);return v;
+    }
     TextView text(String s,int size,int color,boolean bold){
         TextView v=new TextView(host);v.setText(s);v.setTextColor(color);v.setTextSize(size);
         v.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));
@@ -138,7 +144,8 @@ final class QuickPanel extends ScrollView {
         hint=add(body,text("",14,MUTED,false),9);
 
         intro=add(body,box(false),12);intro.setBackground(shape(PAPER,22));intro.setPadding(dp(16),dp(16),dp(16),dp(18));
-        add(intro,text("Como funciona",18,INK,true),0);
+        art(intro,"pisco_read",Eyes.HAPPY,168);
+        add(intro,text("Como funciona",18,INK,true),8);
         step(intro,"1","Leia no app que você já usa","Kindle, leitor de PDF ou outro app que você marcar.");
         step(intro,"2","Ganhe tempo","No começo, 10 min de leitura liberam 30 min.");
         step(intro,"3","Gaste onde quiser","O saldo vale para os apps de distração que você escolher. O resto fica livre.");

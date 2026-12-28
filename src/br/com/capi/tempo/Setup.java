@@ -73,10 +73,10 @@ final class Setup {
         if(pending!=NONE&&pending!=now)pending=NONE;
         rows.removeAllViews();
         LinearLayout top=q.add(rows,q.box(true),4);
-        Eyes eyes=new Eyes(host);eyes.mood(now==NONE?Eyes.HAPPY:Eyes.AWAKE);top.addView(eyes,q.dp(64),q.dp(56));
         q.spacer(top);
         top.addView(q.action("Fechar",CREAM,PURPLE,v->dlg.dismiss()));
-        q.add(rows,q.text(now==NONE?"Tudo pronto":"Ligar o controle",28,INK,true),14);
+        q.art(rows,now==NONE?"pisco_party":"pisco_key",now==NONE?Eyes.HAPPY:Eyes.AWAKE,now==NONE?170:140);
+        q.add(rows,q.text(now==NONE?"Tudo pronto":"Ligar o controle",28,INK,true),10);
         q.add(rows,q.text("O Pisco soma pontos ou desconta tempo conforme o app que você está usando. Os dados ficam neste aparelho.",15,MUTED,false),7);
         boolean u=usage(),o=overlay(),n=notice();
         String name=host.getApplicationInfo().loadLabel(host.getPackageManager()).toString();

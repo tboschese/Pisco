@@ -66,11 +66,11 @@ final class AutoSetup {
         ScrollView scroll=new ScrollView(host);body.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout rows=q.box(false);rows.setPadding(0,0,0,t);scroll.addView(rows);
         LinearLayout top=q.add(rows,q.box(true),4);
-        Eyes eyes=new Eyes(host);eyes.mood(Eyes.HAPPY);top.addView(eyes,q.dp(64),q.dp(56));
         q.spacer(top);
         top.addView(q.action("Fechar",CREAM,PURPLE,v->dlg.dismiss()));
+        q.art(rows,"pisco_search",Eyes.HAPPY,150);
         boolean any=!earnFound.isEmpty()||!spendFound.isEmpty();
-        q.add(rows,q.text(any?"Achei seus apps":"Vamos escolher seus apps",28,INK,true),14);
+        q.add(rows,q.text(any?"Achei seus apps":"Vamos escolher seus apps",28,INK,true),10);
         q.add(rows,q.text(any?"Confira a sugestão e desmarque o que não fizer sentido. Mensagens, telefone, mapas e o restante ficam livres."
             :"O Pisco não reconheceu apps de leitura ou de distração neste aparelho. Escolha manualmente.",15,MUTED,false),7);
         section(rows,true,earnFound,earn);

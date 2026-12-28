@@ -66,9 +66,11 @@ final class PauseScreen extends ScrollView {
         LinearLayout stage=new LinearLayout(c);stage.setOrientation(LinearLayout.VERTICAL);stage.setGravity(Gravity.CENTER);
         stage.setPadding(edge,dp(40),edge,dp(28));page.addView(stage,new LinearLayout.LayoutParams(-1,0,1));
         this.stage=stage;this.edge=edge;
-        Eyes eyes=new Eyes(c);eyes.mood(Eyes.SLEEPY);
-        LinearLayout.LayoutParams face=new LinearLayout.LayoutParams(dp(176),dp(150));face.gravity=Gravity.CENTER_HORIZONTAL;
+        View eyes=Art.sticker(c,"pisco_sleep",Eyes.SLEEPY);
+        boolean drawn=eyes instanceof Eyes;
+        LinearLayout.LayoutParams face=new LinearLayout.LayoutParams(dp(drawn?176:250),dp(drawn?150:230));face.gravity=Gravity.CENTER_HORIZONTAL;
         stage.addView(eyes,face);
+        if(!drawn)Art.floatGently(eyes,dp(5));
         TextView brand=label(stage,"PISCO",13,LIME,true,22);brand.setLetterSpacing(.22f);
         label(stage,"Seu saldo acabou",31,CREAM,true,6).setLetterSpacing(-.02f);
         String pick=null;long wait,progress;
