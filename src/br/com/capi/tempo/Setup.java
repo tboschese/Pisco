@@ -67,6 +67,21 @@ final class Setup {
         if(!now)return;
         TextView guide=q.add(col,q.text(pending==step?"Ainda não está ativado. "+how:how,14,INK,pending==step),9);
         guide.setBackground(q.shape(pending==step?0xffffe3cc:0xfff1e2ff,12));guide.setPadding(q.dp(11),q.dp(9),q.dp(11),q.dp(9));
+        if(step!=NOTICE&&(pending==step||locked()))unlock(col);
+    }
+    /** A partir do Android 15 a chave fica cinza em apps instalados por arquivo. No 13 e 14 a trava não cobre estes acessos. */
+    private boolean locked(){return Build.VERSION.SDK_INT>=35&&Access.sideloaded(host);}
+    /** Caminho para destravar a configuração restrita, que o Android não explica na própria tela. */
+    private void unlock(LinearLayout col){
+        LinearLayout help=q.add(col,q.box(false),9);
+        help.setBackground(q.shape(0xfffff6e6,12));help.setPadding(q.dp(11),q.dp(10),q.dp(11),q.dp(11));
+        q.add(help,q.text("A chave está cinza ou bloqueada?",14,INK,true),0);
+        q.add(help,q.text("O Android trava este acesso em apps instalados por arquivo. Para liberar:\n"
+            +"1. Toque na chave cinza e em OK no aviso.\n"
+            +"2. Abra a página do app pelo botão abaixo.\n"
+            +"3. Toque nos três pontos no canto de cima e em Permitir configurações restritas.\n"
+            +"4. Volte aqui e abra o acesso de novo.",13,MUTED,false),5);
+        q.add(help,q.action("Abrir página do app",LILAC,INK,v->host.appInfo()),9);
     }
     void refresh(){
         int now=current();

@@ -24,4 +24,9 @@ for(const t of tasks){
 }
 JSON.parse(read(".vscode/settings.json"));
 assert.ok(JSON.parse(read(".vscode/extensions.json")).recommendations.includes("openai.chatgpt"));
-console.log("Configuração do VS Code e isolamento do manifesto Dev OK");
+// Instalação por arquivo: o Android trava os acessos especiais e o setup precisa ensinar a destravar.
+assert.match(read("src/br/com/capi/tempo/Access.java"),/PACKAGE_SOURCE_LOCAL_FILE\|\|source==PackageInstaller\.PACKAGE_SOURCE_DOWNLOADED_FILE/);
+assert.match(read("src/br/com/capi/tempo/Setup.java"),/Permitir configurações restritas/);
+assert.match(read("src/br/com/capi/tempo/Setup.java"),/pending==step\|\|locked\(\)/);
+assert.match(read("src/br/com/capi/tempo/MainActivity.java"),/ACTION_APPLICATION_DETAILS_SETTINGS/);
+console.log("Configuração do VS Code, isolamento do manifesto Dev e orientação de configuração restrita OK");

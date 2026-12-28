@@ -94,6 +94,7 @@ Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações 
 | R15 | Encerrar o processo com o controle ativo e reabrir o Pisco | O controle volta sozinho. Depois de uma pausa pedida pela pessoa, continua pausado |
 | R16 | Ler 10 min hoje depois de dois dias seguidos com a meta | Sequência passa de 2 para 3 e a conquista de três seguidos abre. O saldo segue a regra do nível |
 | R17 | Abrir o Pisco com dados limpos | A apresentação aparece uma vez. Pular ou concluir não a mostra de novo. Voltar no primeiro passo sai do app sem pular |
+| R18 | Instalar por arquivo no Android 15 ou posterior e abrir o acesso ao uso | A chave aparece cinza. Ao voltar, o Pisco explica a configuração restrita e abre a página do app para liberar. Depois de liberar, o acesso é concedido e o passo conclui |
 
 Os critérios descrevem o comportamento esperado. O registro do que foi efetivamente testado está em `docs/VALIDACAO.md`.
 

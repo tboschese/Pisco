@@ -154,6 +154,11 @@ public final class MainActivity extends Activity {
         };
         ui.postDelayed(watch,900);
     }
+    /** Página do app no Android, onde fica a opção de permitir configurações restritas. */
+    void appInfo(){
+        try{startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())));}
+        catch(RuntimeException ex){Toast.makeText(this,"Abra Configurações, Apps e o Pisco.",Toast.LENGTH_LONG).show();}
+    }
     void askNotifications(){
         if(Build.VERSION.SDK_INT<33)return;
         boolean asked=control.prefs.getBoolean("notificationAsked",false);
