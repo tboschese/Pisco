@@ -11,7 +11,12 @@ public class CatalogTest {
         ok(Catalog.kind("com.instagram.android",none)==Catalog.SPEND,"rede social conhecida gasta");
         ok(Catalog.kind("com.google.android.youtube",none)==Catalog.SPEND,"vídeo conhecido gasta");
         ok(Catalog.kind("com.exemplo.jogo",Catalog.GAME)==Catalog.SPEND,"jogo pela categoria");
-        ok(Catalog.kind("com.exemplo.rede",Catalog.SOCIAL)==Catalog.SPEND,"social pela categoria");
+        // A loja marca navegador, e-mail e mensagens como social, e players e editores como vídeo.
+        ok(Catalog.kind("com.sec.android.app.sbrowser",Catalog.SOCIAL)==Catalog.NEUTRAL,"navegador com categoria social fica livre");
+        ok(Catalog.kind("com.google.android.gm",Catalog.SOCIAL)==Catalog.NEUTRAL,"e-mail com categoria social fica livre");
+        ok(Catalog.kind("com.exemplo.editor",Catalog.VIDEO)==Catalog.NEUTRAL,"categoria de vídeo não basta");
+        ok(Catalog.why("com.sec.android.app.sbrowser",Catalog.SOCIAL).isEmpty(),"navegador sem motivo de rede social");
+        ok(Catalog.kind("com.globo.globotv",Catalog.SOCIAL)==Catalog.SPEND&&Catalog.why("com.globo.globotv",Catalog.SOCIAL).equals("Streaming"),"streaming conhecido mantém o motivo próprio");
         ok(Catalog.kind("com.whatsapp",Catalog.SOCIAL)==Catalog.NEUTRAL,"mensagens ficam livres");
         ok(Catalog.kind("com.google.android.apps.photos",Catalog.VIDEO)==Catalog.NEUTRAL,"fotos ficam livres");
         ok(Catalog.kind("com.google.android.apps.maps",none)==Catalog.NEUTRAL,"app comum é neutro");

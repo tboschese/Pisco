@@ -28,7 +28,7 @@ O caminho comum das classes é `src/br/com/capi/tempo/`.
 | `FocusService.java` | Observa o primeiro plano, publica a notificação e controla a janela de pausa |
 | `Access.java` | Verifica `GET_USAGE_STATS` e `Settings.canDrawOverlays` |
 | `QuickPanel.java` | Saldo, resumo diário, modos, minutos de base e atalhos para leitores |
-| `Catalog.java` | Sugestão de grupo em Java puro. Leitores conhecidos rendem. Redes sociais, vídeos, streaming e categorias de jogo, social e vídeo gastam. Uma lista de apps livres vence a categoria |
+| `Catalog.java` | Sugestão de grupo em Java puro. Leitores conhecidos rendem. Redes sociais, vídeos e streaming de uma lista de pacotes conhecidos gastam, e a categoria de jogo também. As categorias social e de vídeo não decidem nada, porque a loja as atribui a navegador, e-mail, players e editores. Uma lista de apps livres vence a categoria |
 | `AutoSetup.java` | Primeira seleção com os dois grupos sugeridos e confirmação única |
 | `Setup.java` | Configuração guiada dos acessos, com estado lido do sistema |
 | `AppPicker.java` e `Readers.java` | Filtros de busca, exclusividade, seleção e loja |
