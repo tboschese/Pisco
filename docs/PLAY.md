@@ -83,7 +83,7 @@ Descrição completa:
 
 ## O que falta para o teste fechado e a produção
 
-- Ícone de 512 px, imagem de destaque de 1024 × 500 px e pelo menos duas capturas de tela de celular.
+- Imagens: o ícone de 512 px, a imagem de destaque de 1024 × 500 px e três capturas estão em [loja/](loja/). As capturas vêm do emulador, sem leitores instalados e sem histórico. Antes da produção, refazer no aparelho com apps reais e incluir a tela de pausa.
 - Vídeo do serviço em primeiro plano.
 - E-mail de contato da ficha da loja.
 - Conferir no Console se a conta exige teste fechado com um número mínimo de pessoas antes da produção.
