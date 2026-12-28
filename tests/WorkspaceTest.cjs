@@ -34,6 +34,7 @@ const bundle=read("bundle.sh");
 assert.match(bundle,/^package=br\.com\.capi\.tempo$/m);
 assert.match(bundle,/TOOL_SHA=[0-9a-f]{64}/);
 assert.match(bundle,/shasum -a 256 -c/);
+assert.match(bundle,/version\+=\(--replace-version\)/);
 assert.match(bundle,/-storepass:file "\$PASS"/);
 assert.doesNotMatch(bundle,/pass:android|-storepass \S|--ks-pass/);
 assert.match(read("dev.sh"),/bundle\)[\s\S]*bash test\.sh\s+bash bundle\.sh/);

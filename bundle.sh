@@ -46,6 +46,8 @@ grep -Fq "package=\"$package\"" AndroidManifest.xml || { echo "Identificador de 
 version=()
 [ -z "${PISCO_VERSION_CODE:-}" ] || version+=(--version-code "$PISCO_VERSION_CODE")
 [ -z "${PISCO_VERSION_NAME:-}" ] || version+=(--version-name "$PISCO_VERSION_NAME")
+# Sem --replace-version o aapt2 mantém a versão que já está no manifesto.
+[ ${#version[@]} -eq 0 ] || version+=(--replace-version)
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 "$BT/aapt2" link --proto-format -I "$JAR" -o "$OUT/proto.apk" --manifest AndroidManifest.xml -A assets "$OUT/res.zip" --min-sdk-version 28 --target-sdk-version 36 ${version[@]+"${version[@]}"}
 unzip -q "$OUT/proto.apk" -d "$OUT/base"
