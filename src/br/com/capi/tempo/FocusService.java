@@ -79,9 +79,10 @@ public final class FocusService extends Service {
             boolean awake=unlocked();
             boolean gap=!UsageTracker.safeGap(now-previous,elapsed-uptime);
             if(!awake||gap)tracker.reset(now);
-            if(awake&&!gap){
+            // Só com o aparelho desbloqueado. Após um reset a janela é longa uma vez, para reencontrar o app que já estava aberto.
+            if(awake){
                 try{
-                    UsageEvents list=stats.queryEvents(Math.max(0,previous-2500),now+1);
+                    UsageEvents list=stats.queryEvents(tracker.window(previous),now+1);
                     if(list==null)tracker.reset(now);
                     else{
                         UsageEvents.Event e=new UsageEvents.Event();
