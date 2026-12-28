@@ -21,7 +21,7 @@ final class QuickPanel extends ScrollView {
     private final View[] steps=new View[Budget.RATIOS.length];
     private final Button start;
     private final ProgressBar meter;
-    private final LinearLayout launchers,intro,groups;
+    private final LinearLayout launchers,intro,groups,ladderStrip;
     private final Eyes eyes;
     private boolean fetching;
     private long lastBonus=-1, lastSpent=-1, lastProgress=-1,lastDay=-1;
@@ -144,7 +144,7 @@ final class QuickPanel extends ScrollView {
         hint=add(body,text("",14,MUTED,false),9);
 
         intro=add(body,box(false),12);intro.setBackground(shape(PAPER,22));intro.setPadding(dp(16),dp(16),dp(16),dp(18));
-        art(intro,"pisco_read",Eyes.HAPPY,168);
+        art(intro,"pisco_read",Eyes.HAPPY,150);
         add(intro,text("Como funciona",18,INK,true),8);
         step(intro,"1","Leia no app que você já usa","Kindle, leitor de PDF ou outro app que você marcar.");
         step(intro,"2","Ganhe tempo","No começo, 10 min de leitura liberam 30 min.");
@@ -156,7 +156,7 @@ final class QuickPanel extends ScrollView {
         half=new LinearLayout.LayoutParams(0,-1,1);half.leftMargin=dp(10);
         groups.addView(group(false),half);
 
-        LinearLayout levels=add(body,box(true),10);surface(levels,0xfff1e2ff,18);
+        LinearLayout levels=ladderStrip=add(body,box(true),10);surface(levels,0xfff1e2ff,18);
         levels.setPadding(dp(14),dp(13),dp(14),dp(13));levels.setOnClickListener(v->levels());
         LinearLayout ladder=box(false);fill(levels,ladder,0);
         rule=add(ladder,text("",15,INK,true),0);
@@ -216,7 +216,10 @@ final class QuickPanel extends ScrollView {
             active.setText(!any?"O Pisco sugere os apps e você confirma.":lost?"O Android desligou um acesso. Sem ele o tempo não é contado."
                 :!on?"Controle pausado • O tempo não está sendo contado":data.connected?"Controle ativo • O saldo renova à meia-noite":"Ativando o controle…");
             intro.setVisibility(any?GONE:VISIBLE);groups.setVisibility(any?VISIBLE:GONE);
+            // No primeiro uso o nível ainda não importa. A ação principal precisa caber na tela.
+            ladderStrip.setVisibility(any?VISIBLE:GONE);
         }
+        if(day!=null&&day.dlg.isShowing())fillDay();
     }
     void update(){
         lastDay=-1;refreshBalance();
@@ -303,69 +306,151 @@ final class QuickPanel extends ScrollView {
             if(first&&earn&&!ids.isEmpty()&&data.b.selected.isEmpty())choose(false);
         }catch(IllegalArgumentException ex){toast("A lista mudou. Escolha os apps de novo.");}
     }
-    private LinearLayout sheet(){
-        LinearLayout wrap=box(false);wrap.setPadding(dp(22),dp(14),dp(22),dp(15));return wrap;
+    private LinearLayout card(LinearLayout parent,int color,int top){
+        LinearLayout card=add(parent,box(false),top);card.setBackground(shape(color,22));
+        card.setPadding(dp(16),dp(15),dp(16),dp(16));return card;
     }
-    private ScrollView scroll(LinearLayout wrap){ScrollView sc=new ScrollView(host);sc.addView(wrap);return sc;}
+    private void heading(LinearLayout rows,boolean earn,String title,String total){
+        LinearLayout row=add(rows,box(true),22);
+        row.addView(badge(earn?"+":"−",earn?LIME:PEACH,32),dp(32),dp(32));
+        LinearLayout col=box(false);fill(row,col,12);
+        add(col,text(title,19,INK,true),0);add(col,text(total,13,MUTED,false),3);
+    }
+    private void stat(LinearLayout row,String label,String value,int margin){
+        LinearLayout cell=box(false);cell.setBackground(shape(0x1fffffff,14));cell.setPadding(dp(11),dp(9),dp(8),dp(10));
+        add(cell,text(label,12,LILAC,true),0);add(cell,text(value,16,CREAM,true),3);
+        fill(row,cell,margin);
+    }
+    /** Linha de uso com barra proporcional ao maior tempo do grupo. */
+    private void usage(LinearLayout rows,String id,long ms,long max,int color){
+        LinearLayout row=add(rows,box(true),8);row.setBackground(shape(PAPER,16));row.setPadding(dp(12),dp(10),dp(14),dp(11));
+        ImageView icon=new ImageView(host);Icons.into(icon,id);row.addView(icon,dp(34),dp(34));
+        LinearLayout col=box(false);fill(row,col,12);
+        LinearLayout line=add(col,box(true),0);
+        TextView name=text(data.name(id),15,INK,true);name.setMaxLines(1);name.setEllipsize(TextUtils.TruncateAt.END);
+        fill(line,name,0);line.addView(text(duration(ms),15,INK,true));
+        ProgressBar bar=new ProgressBar(host,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(1000);
+        bar.setProgress((int)Math.max(30,1000*ms/Math.max(1,max)));
+        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(color));
+        bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xffeadfcb));
+        add(col,bar,5);
+    }
+    private void usages(LinearLayout rows,Map<String,Long> times,int color,String empty){
+        if(times.isEmpty()){
+            TextView none=add(rows,text(empty,14,MUTED,false),8);none.setBackground(shape(PAPER,16));
+            none.setPadding(dp(14),dp(13),dp(14),dp(13));return;
+        }
+        List<Map.Entry<String,Long>> order=new ArrayList<>(times.entrySet());
+        order.sort((x,y)->Long.compare(y.getValue(),x.getValue()));
+        for(Map.Entry<String,Long> e:order)usage(rows,e.getKey(),e.getValue(),order.get(0).getValue(),color);
+    }
+    private Page day;
     private void details(){
-        LinearLayout wrap=sheet();
+        if(day!=null)return;
+        day=new Page(this,"Meu dia");
+        day.dlg.setOnDismissListener(d->day=null);
+        fillDay();day.dlg.show();
+    }
+    /** Refeito a cada mudança de saldo enquanto a página está aberta. */
+    private void fillDay(){
+        LinearLayout rows=day.rows;rows.removeAllViews();
         synchronized(data){
             Budget b=data.b;
-            add(wrap,text("Saldo inicial de "+duration(b.base),17,INK,true),0);
-            add(wrap,text("Uso que rendeu pontos",16,PURPLE,true),18);
-            add(wrap,text(duration(b.learned())+" em primeiro plano  •  +"+b.appBonus/Budget.MIN+" pts",15,INK,false),5);
-            for(String id:b.reading.keySet())add(wrap,text(data.name(id)+"   •   "+duration(b.reading.get(id)),14,MUTED,false),6);
-            if(b.bonus>b.appBonus)add(wrap,text("Outras atividades   +"+(b.bonus-b.appBonus)/Budget.MIN+" pts",15,INK,false),10);
-            add(wrap,text("Saldo gasto",16,PURPLE,true),18);
-            if(b.usage.isEmpty())add(wrap,text("Nenhum minuto gasto ainda.",15,INK,false),4);
-            for(String id:b.usage.keySet())add(wrap,text(data.name(id)+"   −   "+duration(b.usage.get(id)),15,INK,false),6);
-            add(wrap,text("Você ainda tem "+duration(b.left())+".",17,INK,true),20);
+            LinearLayout hero=add(rows,box(false),8);hero.setBackground(shape(INK,26));hero.setPadding(dp(20),dp(18),dp(20),dp(18));
+            add(hero,text("Saldo agora",15,LILAC,true),0);
+            TextView left=add(hero,text(duration(b.left()),40,CREAM,true),3);left.setLetterSpacing(-.04f);
+            LinearLayout stats=add(hero,box(true),14);
+            stat(stats,"Início",duration(b.base),0);
+            stat(stats,"Ganhos","+"+b.bonus/Budget.MIN+" min",8);
+            stat(stats,"Gastos",duration(b.used()),8);
+            heading(rows,true,"Rendeu pontos",duration(b.learned())+" de uso  •  +"+b.appBonus/Budget.MIN+" pts");
+            usages(rows,b.reading,0xff9fcc00,"Nenhum app que rende pontos foi usado hoje.");
+            if(b.bonus>b.appBonus){
+                LinearLayout extra=add(rows,box(true),8);extra.setBackground(shape(PAPER,16));extra.setPadding(dp(14),dp(13),dp(14),dp(13));
+                fill(extra,text("Exercícios e leitura no Pisco",15,INK,true),0);
+                extra.addView(text("+"+(b.bonus-b.appBonus)/Budget.MIN+" pts",15,INK,true));
+            }
+            heading(rows,false,"Gastou saldo",b.usage.isEmpty()?"Os apps marcados dividem o mesmo saldo.":duration(b.used())+" no total");
+            usages(rows,b.usage,0xffff9a57,"Nenhum minuto gasto ainda.");
         }
-        add(wrap,text("O saldo e os pontos recomeçam à meia-noite. A contagem considera o app aberto com a tela desbloqueada. O Pisco não verifica o conteúdo nem se você leu.",14,MUTED,false),12);
-        new AlertDialog.Builder(host).setTitle("Meu dia").setView(scroll(wrap)).setPositiveButton("Fechar",null).show();
-    }
-    private CheckBox check(LinearLayout l,String title,boolean on){
-        CheckBox v=add(l,new CheckBox(host),7);v.setText(title);v.setChecked(on);v.setTextColor(INK);
-        v.setMinHeight(dp(42));return v;
+        add(rows,text("O saldo e os pontos recomeçam à meia-noite. A contagem considera o app aberto com a tela desbloqueada. O Pisco não verifica o conteúdo nem se você leu.",13,MUTED,false),18);
     }
     private void levels(){
-        LinearLayout wrap=sheet();
-        add(wrap,text("Cada ponto libera um minuto. Escolha como os próximos minutos vão render.",15,INK,false),0);
-        RadioGroup radios=add(wrap,new RadioGroup(host),8);radios.setOrientation(RadioGroup.VERTICAL);
-        for(int i=0;i<=Budget.RATIOS.length;i++){
-            RadioButton button=new RadioButton(host);button.setId(500+i);
-            button.setText(i==0?"Automático por semana":"Nível "+i+"   •   10 min → "+Budget.RATIOS[i-1]/10+" pontos");
-            button.setTextSize(15);button.setTextColor(INK);button.setMinHeight(dp(48));
-            radios.addView(button,new RadioGroup.LayoutParams(-1,-2));
-        }
-        radios.check(500+data.b.mode);
-        add(wrap,text("O automático começa ao ativar o primeiro app que rende pontos. O nível avança a cada 7 dias até o nível 4. Escolher um nível fixa a taxa e mantém o saldo já ganho.",14,MUTED,false),10);
-        if(data.b.start>0)add(wrap,text("Semana "+data.b.week()+" do plano",14,PURPLE,true),8);
-        new AlertDialog.Builder(host).setTitle("Níveis de recompensa").setView(scroll(wrap))
-            .setPositiveButton("Salvar",(dlg,i)->{data.level(radios.getCheckedRadioButtonId()-500);update();})
-            .setNegativeButton("Cancelar",null).show();
+        Page page=new Page(this,"Níveis");
+        final int[] pick={data.b.mode};
+        final int now=data.b.level(),week=data.b.week();
+        final boolean started=data.b.start>0;
+        final Runnable[] render=new Runnable[1];
+        render[0]=()->{
+            LinearLayout rows=page.rows;rows.removeAllViews();
+            add(rows,text("Cada ponto libera um minuto. A recompensa diminui aos poucos para a leitura virar rotina.",15,MUTED,false),6);
+            for(int i=0;i<=Budget.RATIOS.length;i++){
+                final int mode=i;boolean on=pick[0]==i;
+                LinearLayout row=add(rows,box(true),10);surface(row,on?0xfff1e2ff:PAPER,20);
+                row.setPadding(dp(14),dp(13),dp(16),dp(13));row.setMinimumHeight(dp(64));
+                row.addView(badge(i==0?"A":String.valueOf(i),on?LIME:0xfff0e2c6,36),dp(36),dp(36));
+                LinearLayout col=box(false);fill(row,col,13);
+                add(col,text(i==0?"Automático":"Nível "+i,17,INK,true),0);
+                add(col,text(i==0?"Sobe um nível a cada 7 dias"+(started?"  •  semana "+week+", nível "+now:"")
+                    :"10 min rendem "+Budget.RATIOS[i-1]/10+" min  •  1 min a cada "+6000/Budget.RATIOS[i-1]+" s",13,MUTED,false),3);
+                row.addView(text(on?"●":"○",22,PURPLE,false));
+                row.setOnClickListener(v->{pick[0]=mode;render[0].run();});
+            }
+            add(rows,text("O automático começa ao ativar o primeiro app que rende pontos e para no nível 4. Escolher um nível fixa a taxa e mantém o saldo já ganho.",13,MUTED,false),16);
+        };
+        render[0].run();
+        page.primary(this,"Salvar",v->{data.level(pick[0]);page.dlg.dismiss();update();});
+        page.dlg.show();
+    }
+    private Switch toggle(LinearLayout parent,String title,String note,boolean on,int top){
+        LinearLayout row=add(parent,box(true),top);row.setMinimumHeight(dp(52));
+        LinearLayout col=box(false);fill(row,col,0);
+        add(col,text(title,16,INK,true),0);add(col,text(note,13,MUTED,false),3);
+        Switch sw=new Switch(host);sw.setChecked(on);sw.setContentDescription(title);
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,-2);p.leftMargin=dp(10);row.addView(sw,p);
+        row.setOnClickListener(v->{if(sw.isEnabled())sw.toggle();});
+        return sw;
     }
     private void options(){
-        LinearLayout wrap=sheet();
-        add(wrap,text("Minutos iniciais por dia",16,INK,true),0);
-        EditText minutes=add(wrap,new EditText(host),2);
-        minutes.setInputType(InputType.TYPE_CLASS_NUMBER);minutes.setSingleLine(true);
+        Page page=new Page(this,"Ajustes");
+        LinearLayout base=card(page.rows,PAPER,8);
+        add(base,text("Minutos iniciais por dia",17,INK,true),0);
+        add(base,text("Saldo que você recebe todo dia antes de ganhar pontos.",13,MUTED,false),3);
+        LinearLayout stepper=add(base,box(true),12);
+        EditText minutes=new EditText(host);
+        minutes.setInputType(InputType.TYPE_CLASS_NUMBER);minutes.setSingleLine(true);minutes.setGravity(Gravity.CENTER);
+        minutes.setTextSize(28);minutes.setTextColor(INK);minutes.setTypeface(Typeface.DEFAULT_BOLD);
+        minutes.setBackground(shape(0xfff7ecd7,14));minutes.setPadding(dp(8),dp(8),dp(8),dp(8));
         minutes.setText(String.valueOf(data.b.base/Budget.MIN));minutes.setSelectAllOnFocus(true);
-        add(wrap,text("Para mudar a recompensa, toque no nível na tela inicial.",14,MUTED,false),6);
-        CheckBox pet=check(wrap,"Mostrar o Pisco na lateral",data.pet);
-        CheckBox voice=check(wrap,"Falar o saldo ao tocar",data.voice);
+        minutes.setContentDescription("Minutos iniciais por dia");
+        View.OnClickListener step=v->{
+            int m;try{m=Integer.parseInt(minutes.getText().toString());}catch(Exception e){m=0;}
+            int delta=(Integer)v.getTag();
+            minutes.setText(String.valueOf(Math.max(0,Math.min(1440,m+delta))));minutes.setError(null);
+        };
+        Button less=action("−5",LILAC,INK,step),more=action("+5",LILAC,INK,step);
+        less.setTag(-5);more.setTag(5);less.setTextSize(18);more.setTextSize(18);
+        less.setContentDescription("Diminuir 5 minutos");more.setContentDescription("Aumentar 5 minutos");
+        stepper.addView(less,dp(64),dp(56));fill(stepper,minutes,10);
+        LinearLayout.LayoutParams right=new LinearLayout.LayoutParams(dp(64),dp(56));right.leftMargin=dp(10);stepper.addView(more,right);
+        add(base,text("Para mudar a recompensa, toque no nível na tela inicial.",13,MUTED,false),10);
+
+        LinearLayout side=card(page.rows,PAPER,10);
+        Switch pet=toggle(side,"Mostrar o Pisco na lateral","Os olhos ficam na borda enquanto você usa um app marcado. Toque neles para ver o saldo.",data.pet,0);
+        Switch voice=toggle(side,"Falar o saldo ao tocar","Usa a voz do aparelho, sem internet.",data.voice,14);
         voice.setEnabled(data.pet);pet.setOnCheckedChangeListener((v,on)->voice.setEnabled(on));
-        Button library=add(wrap,action("Meus PDFs no Pisco",LILAC,INK,null),14);
-        add(wrap,text("Os apps escolhidos pontuam pelo tempo de uso. Os PDFs do leitor interno mantêm o desafio por capítulo.",13,MUTED,false),9);
-        AlertDialog dlg=new AlertDialog.Builder(host).setTitle("Ajustes").setView(scroll(wrap))
-            .setPositiveButton("Salvar",null).setNegativeButton("Cancelar",null).create();
-        dlg.show();
-        library.setOnClickListener(v->{dlg.dismiss();host.full("library");});
-        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+
+        LinearLayout books=card(page.rows,PAPER,10);
+        add(books,text("Leitor do Pisco",17,INK,true),0);
+        add(books,text("Os apps escolhidos pontuam pelo tempo de uso. Os PDFs do leitor interno mantêm o desafio por capítulo.",13,MUTED,false),3);
+        add(books,action("Meus PDFs no Pisco",LILAC,INK,v->{page.dlg.dismiss();host.full("library");}),12);
+
+        page.primary(this,"Salvar",v->{
             int m;try{m=Integer.parseInt(minutes.getText().toString());}catch(Exception e){m=-1;}
             if(m<0||m>1440){minutes.setError("Escolha de 0 a 1440 minutos");return;}
             data.options(m,pet.isChecked(),voice.isChecked());
-            dlg.dismiss();update();
+            page.dlg.dismiss();update();
         });
+        page.dlg.show();
     }
 }

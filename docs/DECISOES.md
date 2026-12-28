@@ -13,6 +13,8 @@
 | Seleção inicial | Sugerir os dois grupos e pedir uma confirmação | Reduz o esforço do primeiro uso sem ativar nada sozinho. Conversa, chamadas, fotos e música ficam livres |
 | Acessos | Tela guiada, um passo por vez, com estado lido do sistema | O diálogo anterior não mostrava o que faltava nem orientava a volta do Android |
 | Pausa | Tela cheia escura com os olhos sonolentos e ações em folha creme | Diferenciar a pausa do app coberto e manter o creme onde a pessoa age |
+| Ilustrações | Cinco cenas do mascote geradas por modelo de imagem em 27/12/2026 e revisadas à mão | Dar acabamento ao primeiro uso, à configuração e à pausa. Os originais e o briefing ficam em `docs/arte/` para refazer no mesmo estilo |
+| Meu dia, Níveis e Ajustes | Páginas em tela cheia no lugar dos diálogos do sistema | Manter a mesma linguagem visual e mostrar o uso por app com ícone e barra |
 | Ambiente | Fontes 0.4.0 e pacote Dev separado | A chave de assinatura usada anteriormente não acompanha o arquivo de fontes |
 
 ## Identidade em uso

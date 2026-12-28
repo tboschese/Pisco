@@ -31,6 +31,8 @@ O caminho comum das classes é `src/br/com/capi/tempo/`.
 | `AppPicker.java` e `Readers.java` | Filtros de busca, exclusividade, seleção e loja |
 | `PauseScreen.java` | Tela de pausa em tela cheia sobre o app de gasto |
 | `Eyes.java` e `Icons.java` | Olhos do mascote em vetor com três humores. Ícones dos apps lidos fora da thread da interface |
+| `Art.java` e `res/drawable-nodpi/` | Cinco ilustrações WebP de 720 px carregadas pelo nome. Se o recurso faltar no pacote, entram os olhos em vetor |
+| `Page.java` | Página em tela cheia usada por Meu dia, Níveis e Ajustes |
 | `Sidekick.java` | Arraste lateral, consulta visual do saldo e voz local em português, preferencialmente pt-BR |
 | `MainActivity.java` | Ciclo de vida, permissões, transição para o leitor ou exercício e ponte JavaScript |
 | `assets/app.js` e `assets/rules.js` | Estante local, exercícios, desafios por trecho, processamento de treino e interface do WebView |
