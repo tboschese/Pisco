@@ -23,7 +23,8 @@ Uma pessoa escolhe Kindle e um leitor de PDF para ganhar pontos. Escolhe Instagr
 | Progressão | Reduzir a recompensa gradualmente ao longo das semanas | Definido pelo usuário |
 | Níveis seguintes | Liberar 25, 20 e 15 minutos. Permitir fixar um nível | Padrões implementados para validar |
 | Motivação | Olhos do Pisco na lateral, com consulta por toque e fala opcional | Implementado, validar no aparelho |
-| Exercícios e livros internos | Formas adicionais de ganhar tempo | Implementadas, validação física pendente |
+| Livros internos | Forma adicional de ganhar tempo | Implementada, validação física pendente |
+| Exercícios | Forma adicional de ganhar tempo | Fora da interface desde 27/12/2026, por decisão do usuário. Regras e testes preservados |
 
 A medição externa usa o tempo do app em primeiro plano com tela interativa e desbloqueada. Menus e páginas paradas entram nessa conta. O Pisco não acessa a conta da Amazon, não examina o conteúdo de outras telas e não comprova atenção ou compreensão.
 
@@ -56,7 +57,7 @@ Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações 
 
 ### Atividades opcionais
 
-- **Exercícios.** O padrão é 5 minutos por 10 minutos válidos em GPX ou TCX de hoje, ou por 1.000 passos contados com a tela do recurso ativa. Os dois métodos podem representar o mesmo treino. A orientação atual é usar apenas um por atividade.
+- **Exercícios.** Desativados na interface por enquanto. O botão da tela inicial e a entrada em Outras atividades não aparecem. Quando voltarem, o padrão é 5 minutos por 10 minutos válidos em GPX ou TCX de hoje, ou por 1.000 passos contados com a tela do recurso ativa. Os dois métodos podem representar o mesmo treino. A orientação atual é usar apenas um por atividade.
 - **Leitor interno.** A estante abre PDFs locais e um conto de exemplo. O desafio interno avalia tempo mínimo e uma pergunta sobre o texto. A recompensa própria começa em 20 pontos e cai 5 por semana até 5. Um trecho já recompensado não deve pontuar novamente.
 - **Leitores externos.** Basta usar o app escolhido com o controle ativo. Não é necessário subir o livro, responder a um quiz, fornecer credenciais ou marcar um capítulo.
 
@@ -74,7 +75,7 @@ Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações 
 | R08 | Virar o dia 7 para o dia 8 em automático | Renovar a base e exibir 25 pontos por 10 min. No modo fixo, manter a taxa escolhida |
 | R09 | Desativar o mascote e continuar monitorando | Não mostrar os olhos. O saldo continua funcionando e a pausa ainda aparece ao zerar |
 | R10 | Tocar no mascote com voz disponível | Mostrar saldo e pronunciá-lo quando a fala estiver habilitada. Sem voz local, manter a resposta visual |
-| R11 | Importar duas vezes os mesmos intervalos de treino | Cada intervalo válido conta uma vez. Confirmar o crédito no saldo compartilhado |
+| R11 | Importar duas vezes os mesmos intervalos de treino | Suspenso enquanto os exercícios estiverem fora da interface. Cada intervalo válido conta uma vez. Confirmar o crédito no saldo compartilhado |
 | R12 | Verificar o histórico do dia | Identificar a origem dos pontos e quais apps consumiram tempo, com unidades claras |
 | R13 | Tocar em Encontrar meus apps com um leitor, uma rede social e um mensageiro instalados | Leitor marcado em Rendem pontos, rede social em Gastam saldo e mensageiro fora da lista. Nada é salvo até confirmar |
 | R14 | Revogar o acesso ao uso com o controle ativo | A contagem para. A tela inicial indica o acesso que falta. Ao conceder de novo, o controle volta sem refazer a seleção |

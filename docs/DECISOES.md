@@ -9,7 +9,7 @@
 | Progressão | Redução semanal, com opção de fixar o nível | Aumentar gradualmente o esforço. A tabela depois do nível 1 permanece em validação |
 | Nome e aparência | Pisco, olhos na lateral e fundo creme quente | A capivara pertence à exploração de Capi. Os cartões-postais saíram do fluxo principal |
 | Privacidade | Medir o primeiro plano, sem inspecionar o conteúdo | O usuário escolhe quais apps contam. Abrir uma página não garante leitura efetiva |
-| Atividades extras | Preservar PDF local, desafio por trecho e exercícios | Oferecer outras maneiras de ganhar minutos sem dificultar o fluxo principal |
+| Atividades extras | Preservar PDF local e desafio por trecho. Exercícios fora da interface desde 27/12/2026 | Oferecer outra maneira de ganhar minutos sem dificultar o fluxo principal. Os exercícios saem por decisão do usuário e podem voltar por duas constantes |
 | Seleção inicial | Sugerir os dois grupos e pedir uma confirmação | Reduz o esforço do primeiro uso sem ativar nada sozinho. Conversa, chamadas, fotos e música ficam livres |
 | Acessos | Tela guiada, um passo por vez, com estado lido do sistema | O diálogo anterior não mostrava o que faltava nem orientava a volta do Android |
 | Pausa | Tela cheia escura com os olhos sonolentos e ações em folha creme | Diferenciar a pausa do app coberto e manter o creme onde a pessoa age |

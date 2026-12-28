@@ -95,6 +95,8 @@ A pausa usa `TYPE_APPLICATION_OVERLAY`. A partir do Android 11 a janela cobre ta
 
 ## 6. Leitura interna e exercícios
 
+Os exercícios estão fora da interface. `QuickPanel.EXERCISES` e `EXERCISES` em `assets/app.js` valem `false` e escondem o botão da tela inicial, a entrada em Outras atividades e as menções na pausa e em Meu dia. As telas, `rules.js` e os testes continuam no pacote. Para reativar, mude as duas constantes juntas.
+
 A origem local é `https://appassets.androidplatform.net/`. O cliente intercepta os arquivos empacotados. O WebView restringe navegação, acesso a arquivos, conteúdo misto e geolocalização. A interface exposta se chama `PiscoControl`.
 
 | Chamada | Efeito |

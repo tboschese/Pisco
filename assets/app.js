@@ -23,6 +23,8 @@ const tile=(a,i,t,s)=>B(a,I(i)+'<div>'+t+'<small>'+s+'</small></div>','tile');
 const pts=n=>`<span class="point"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 1 3.4 7.1 7.6 1.1-5.5 5.5 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6L1 9.2l7.6-1.1Z"/></svg>+${n} pts</span>`;
 const eyes='<span class="eyes" aria-hidden="true"><i></i><i></i></span>';
 const scene=()=>'<div class="scene cheer" aria-hidden="true">'+eyes+'</div>';
+// Exercícios fora da interface por enquanto. As regras e as telas continuam aqui para a volta.
+const EXERCISES=false;
 let S,volatile=false,tab='home',reader=null,cleanup,toastId;
 try{S=JSON.parse(localStorage.getItem(key))}catch{}
 S||={limit:15,fit:5,date:R.day(),used:0,running:0,events:[],books:[],pages:{},spans:[],steps:0,paidSteps:0};
@@ -59,7 +61,7 @@ function go(id){
 }
 function home(){
  main.innerHTML='<section class="inner"><h2>Outras atividades</h2><p>Saldo de '+fmt(left())+'</p><div class="stack">'+
- tile('exercise','run','Exercícios','Contar passos ou importar um treino')+
+ (EXERCISES?tile('exercise','run','Exercícios','Contar passos ou importar um treino'):'')+
  tile('library','book','Meus PDFs','Leitor interno e desafios por capítulo')+
  B('leave','Voltar ao saldo','soft')+'</div></section>';
 }

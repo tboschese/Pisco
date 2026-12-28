@@ -17,6 +17,11 @@ const context = vm.createContext({
 function run(js){return vm.runInContext(js,context)}
 for(let file of ['rules.js','app.js'])run(fs.readFileSync('assets/'+file,'utf8'));
 assert.match(root.main.innerHTML,/Outras atividades/);
+// Exercícios estão fora da interface por enquanto. A tela e as regras seguem testadas abaixo.
+assert.equal(run("EXERCISES"),false);
+assert.doesNotMatch(root.main.innerHTML,/Exercícios/);
+assert.match(root.main.innerHTML,/Meus PDFs/);
+assert.match(fs.readFileSync("src/br/com/capi/tempo/QuickPanel.java","utf8"),/static final boolean EXERCISES=false;/);
 run("exercise()");assert.match(root.dialog.innerHTML,/Importar treino/);
 run("award('Treino',5)");assert.equal(state.bonus,5);
 run("go('library')");assert.match(root.main.innerHTML,/Conto do Pisco/);

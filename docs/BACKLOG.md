@@ -8,7 +8,7 @@ A ordem abaixo é uma proposta para o próximo ciclo. Itens em aberto não devem
 | P0-02 | Investigar perda de contagem após atraso | Reproduzir com eventos atrasados e pausa superior a 30 s. Validar recuperação sem crédito em tela bloqueada, sem dupla contagem e sem inventar tempo desconhecido |
 | P0-03 | Validar a troca de tempo no aparelho | Testar Kindle e um leitor de PDF, dois apps de consumo, pausa ao esgotar saldo e retorno à leitura |
 | P1-01 | Atualizar Meu dia ao voltar com o diálogo aberto | Implementado: a página é refeita a cada mudança de saldo. Falta conferir no aparelho e tratar a divergência de 1 s por arredondamento |
-| P1-02 | Verificar exercícios e leitura interna | Validar sensores no WebView, pergunta de PDF e comportamento de treino duplicado entre métodos |
+| P1-02 | Verificar a leitura interna | Validar a pergunta de PDF no aparelho. Os exercícios estão fora da interface. Antes de reativá-los, validar sensores no WebView e treino duplicado entre métodos |
 | P1-03 | Tornar o estado do serviço inequívoco | Feito no emulador: acesso revogado aparece na tela inicial e o controle retoma ao reabrir o Pisco. Falta voltar sozinho depois de reiniciar o aparelho, sem abrir o app, e validar no Samsung |
 | P1-04 | Validar a configuração guiada no Samsung | Conferir se o atalho abre a página do Pisco em cada acesso, se a volta automática funciona na One UI e se os textos batem com os nomes das telas |
 | P1-05 | Ajustar as sugestões automáticas com apps reais | Conferir no aparelho o que entra em cada grupo. Corrigir a lista de apps livres e os pacotes conhecidos conforme os erros observados |

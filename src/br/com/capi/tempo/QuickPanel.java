@@ -13,6 +13,8 @@ import java.util.*;
 final class QuickPanel extends ScrollView {
     static final int INK=0xff291c38,CREAM=0xfffff4df,LIME=0xffd3ff32,LILAC=0xffe1c7ff,
         PAPER=0xfffffdf8,MUTED=0xff685974,PURPLE=0xff694096,PEACH=0xffffd1ab;
+    /** Exercícios fora da interface por enquanto. O código da tela e as regras continuam no pacote. */
+    static final boolean EXERCISES=false;
     final MainActivity host;
     final Control data;
     private final TextView time,points,breakdown,rule,hint,active,status;
@@ -176,8 +178,8 @@ final class QuickPanel extends ScrollView {
         active=add(body,text("",13,MUTED,false),8);active.setGravity(Gravity.CENTER);
         launchers=add(body,box(false),0);
         LinearLayout tools=add(body,box(true),16);
-        fill(tools,action("Exercícios",LILAC,INK,v->host.full("exercise")),0);
-        fill(tools,action("Meu dia",PAPER,PURPLE,v->details()),9);
+        if(EXERCISES)fill(tools,action("Exercícios",LILAC,INK,v->host.full("exercise")),0);
+        fill(tools,action("Meu dia",PAPER,PURPLE,v->details()),EXERCISES?9:0);
         update();
     }
     static String duration(long ms){
@@ -367,7 +369,7 @@ final class QuickPanel extends ScrollView {
             usages(rows,b.reading,0xff9fcc00,"Nenhum app que rende pontos foi usado hoje.");
             if(b.bonus>b.appBonus){
                 LinearLayout extra=add(rows,box(true),8);extra.setBackground(shape(PAPER,16));extra.setPadding(dp(14),dp(13),dp(14),dp(13));
-                fill(extra,text("Exercícios e leitura no Pisco",15,INK,true),0);
+                fill(extra,text(EXERCISES?"Exercícios e leitura no Pisco":"Leitura no Pisco",15,INK,true),0);
                 extra.addView(text("+"+(b.bonus-b.appBonus)/Budget.MIN+" pts",15,INK,true));
             }
             heading(rows,false,"Gastou saldo",b.usage.isEmpty()?"Os apps marcados dividem o mesmo saldo.":duration(b.used())+" no total");

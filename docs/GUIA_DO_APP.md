@@ -28,7 +28,7 @@ A atualização da versão 0.3.1 preserva os apps de gasto, o acervo e os ganhos
 
 ## Outras atividades
 
-Os exercícios continuam no botão **Exercícios**. Importe um GPX ou TCX de hoje ou use o contador de passos com o app aberto. O padrão é de 5 pontos por 10 minutos de treino registrado ou 1.000 passos. Use uma única forma de pontuar a mesma atividade. Os sensores variam por aparelho.
+Os exercícios estão desativados por enquanto e o botão **Exercícios** não aparece. Quando voltarem: importe um GPX ou TCX de hoje ou use o contador de passos com o app aberto. O padrão é de 5 pontos por 10 minutos de treino registrado ou 1.000 passos. Use uma única forma de pontuar a mesma atividade. Os sensores variam por aparelho.
 
 O leitor interno anterior continua em **Ajustes → Meus PDFs no Pisco**. Os desafios de capítulo internos são opcionais e têm recompensa própria. O controle de outros apps, o saldo e os níveis são nativos. Somente o leitor interno e os exercícios usam o Android System WebView.
 

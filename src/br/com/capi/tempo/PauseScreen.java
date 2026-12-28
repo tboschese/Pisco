@@ -86,7 +86,7 @@ final class PauseScreen extends ScrollView {
         goal.setBackground(round(0x24ffffff,20));goal.setPadding(dp(18),dp(15),dp(18),dp(17));
         LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-1,-2);gp.topMargin=dp(26);stage.addView(goal,gp);
         String time=QuickPanel.duration((wait+999)/1000*1000L);
-        label(goal,pick==null?"Escolha um app que rende pontos ou faça um exercício para liberar mais tempo."
+        label(goal,pick==null?(QuickPanel.EXERCISES?"Escolha um app que rende pontos ou faça um exercício para liberar mais tempo.":"Escolha um app que rende pontos para liberar mais tempo.")
             :"Faltam "+time+" em um app que rende pontos para liberar mais 1 minuto.",15,CREAM,true,0);
         if(pick!=null){
             ProgressBar bar=new ProgressBar(c,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(1000);
