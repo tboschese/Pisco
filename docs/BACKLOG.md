@@ -14,7 +14,7 @@ A ordem abaixo é uma proposta para o próximo ciclo. Itens em aberto não devem
 | P1-05 | Ajustar as sugestões automáticas com apps reais | Conferir no aparelho o que entra em cada grupo. Corrigir a lista de apps livres e os pacotes conhecidos conforme os erros observados |
 | P1-07 | Validar a jornada no piloto | Conferir a sequência na virada do dia no aparelho e se a meta de 10 min faz sentido. Ajustar nomes dos níveis e conquistas |
 | P2-01 | Avaliar a curva de incentivos | Comparar distrações e leitura durante o piloto. Só alterar os níveis ou criar um teto após avaliar o uso |
-| P1-08 | Publicar no teste interno da Google Play | `bash dev.sh bundle` gera o AAB e o roteiro está em [PLAY.md](PLAY.md). Falta confirmar o identificador `br.com.capi.tempo`, enviar o pacote, instalar pela Play no Samsung e conferir que o acesso ao uso é concedido sem a trava de configuração restrita |
-| P2-02 | Preparar o teste fechado e a produção | Ícone de 512 px, imagem de destaque, capturas, vídeo do serviço em primeiro plano, e-mail de contato e cópia da chave de upload fora do computador |
+| P1-08 | Validar a instalação pela Google Play no Samsung | O app foi criado no Play Console com o identificador `br.com.capi.tempo` e a versão 6 (0.4.0) foi publicada no teste interno em 28/12, conforme [PLAY.md](PLAY.md). Falta instalar pela Play no Samsung e conferir que o acesso ao uso é concedido sem a trava de configuração restrita |
+| P2-02 | Preparar o teste fechado e a produção | No Console faltam classificação de conteúdo, público-alvo, envio da segurança dos dados, termos de comerciante e a declaração do serviço em primeiro plano com vídeo. Fora dele, e-mail de contato, capturas no aparelho e cópia da chave de upload fora do computador |
 
 O primeiro trabalho pode terminar com um diagnóstico verificável. Não há evidência suficiente para atribuir a falha anterior ao aparelho, ao instalador ou à assinatura.

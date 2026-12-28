@@ -31,7 +31,16 @@ O app distribuído pela Play é assinado com a chave da Play. Um Pisco instalado
 3. Em **Testadores**, crie uma lista com os e-mails das contas Google que vão testar, até 100.
 4. Copie o link de participação. Cada pessoa abre o link, aceita o convite e instala pela Play.
 
-O identificador `br.com.capi.tempo` fica definitivo no primeiro envio. Confirme antes.
+O identificador `br.com.capi.tempo` é definitivo desde a criação do app no Console.
+
+### Estado em 28/12/2026
+
+- App criado no Console com o nome Pisco e a proteção automática da Play ligada, que é o padrão.
+- Versão 6 (0.4.0) publicada no teste interno. O próximo envio precisa de `PISCO_VERSION_CODE=7` ou maior.
+- Lista de testadores "Teste interno Pisco" com uma conta. Link de participação: `https://play.google.com/apps/internaltest/4701477911686812713`.
+- Declarações salvas: política de privacidade, anúncios, detalhes do login, ID de publicidade, apps governamentais, recursos financeiros e apps de saúde. Segurança dos dados está em rascunho e depende do público-alvo.
+- Declarações pendentes: classificação de conteúdo, público-alvo e conteúdo, termos de comerciante e permissões de serviço em primeiro plano.
+- Depois da primeira publicação, a página do app pode levar de minutos a algumas horas para existir na Play. Até lá o link de instalação responde "item não encontrado".
 
 ## Declarações do Console
 
