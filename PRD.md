@@ -34,7 +34,7 @@ A medição externa usa o tempo do app em primeiro plano com tela interativa e d
 - **App sozinho.** Com tela dividida ou janela flutuante, o leitor não pontua.
 - **Tela de leitura.** No Kindle, Google Play Livros, Adobe Acrobat e ReadEra, biblioteca, loja e ajustes não pontuam depois que a tela do livro apareceu no dia. Os nomes das telas ainda não foram conferidos em aparelho. Outros leitores pontuam em qualquer tela.
 
-O tempo que não pontuou aparece em **Meu dia**, e a notificação diz o motivo da espera. **Audiolivros.** Audible, Storytel, Libby e Blinkist entram como sugestão de ganho. Nesses apps, áudio tocando dispensa o toque. Se o app estava sozinho na frente quando a tela apagou e o áudio continua, o tempo segue contando até o áudio parar por mais de 30 s ou a tela ser desbloqueada. O Android informa só se há áudio tocando, não de qual app. Isso ainda não foi testado em aparelho.
+O tempo que não pontuou aparece em **Meu dia**, e a notificação diz o motivo da espera. **Audiolivros.** Audible, Storytel, Libby e Blinkist entram como sugestão de ganho. Nesses apps, áudio tocando dispensa o toque e o app não precisa estar na tela: a escuta rende com outro app na frente, na tela inicial e com a tela apagada. Só não rende enquanto um app de gasto está à vista, e nenhum minuto conta duas vezes. A notificação mostra **Ouvindo** e o nome do app. O Android informa só se há áudio tocando, não de qual app. O Pisco atribui o áudio ao app de escuta que mantém a reprodução em segundo plano. Se esse app for pausado e demorar a encerrar a reprodução, o som de outro app pode contar por alguns minutos. Testado em 29/12 no emulador com um app de áudio de teste, ainda não no Audible em aparelho.
 
 Vídeo em miniatura sobre o leitor não é detectado. Quem vira a página pelos botões de volume precisa tocar na tela a cada 2 minutos. O Pisco não acessa a conta da Amazon, não examina o conteúdo de outras telas e não comprova atenção ou compreensão.
 
@@ -76,7 +76,8 @@ Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações 
 - **Níveis do Pisco.** São doze: Piscadela, Olho aberto, Olho vivo, Curioso, Leitor de bolso, Devorador de capítulos, Coruja, Rato de biblioteca, Maratonista, Sábio, Lenda e Olhar de mestre. Sobem com a leitura acumulada, em pacotes de 10 min: 0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55 e 66 pacotes. O nível não muda a recompensa. Decisão minha de 28/12/2026 para atender ao pedido de mais níveis sem mexer na tabela que o usuário acabou de definir.
 - **Cards colecionáveis.** Cada nível libera um card ilustrado do Pisco. A **Jornada** mostra a coleção, com os bloqueados apagados, e abre o card em tela cheia. Os cards têm quatro raridades, em faixas de três níveis: comum, raro, épico e lendário. As artes foram geradas pelo Codex a pedido do usuário e refeitas em 28/12/2026, com cena, luz e profundidade, porque a primeira leva ficou simples demais.
 - **Revelação do card.** Ao subir de nível, a tela inicial abre o card novo virado. A pessoa toca, o card gira e mostra a arte, com raios e confete. Pedido do usuário em 28/12/2026. Se mais de um nível subiu, os cards aparecem um por vez.
-- **Cores do Pisco.** Lima no começo, Céu no nível 3, Pêssego no 5, Lilás no 7, Rosa no 9 e Ouro no 12. A cor vale para os olhos da tela inicial e da lateral.
+- **Cores do Pisco.** Lima no começo, Céu no nível 3, Pêssego no 5, Lilás no 7, Rosa no 9 e Ouro no 12. Cada cor é uma dupla. A principal vale para os olhos da tela inicial e para a lateral nos apps que rendem. A segunda, sempre quente, entra na lateral nos apps que gastam saldo.
+- **Olhos por situação.** Na lateral, os olhos mudam com o app aberto. No app que gasta, cor de gasto e olhar neutro. No app que está rendendo, cor principal e olhos sorrindo. No app que rende mas está em espera, cor principal e pálpebras pesadas. O toque mostra o saldo e, nos apps que rendem, quanto falta para o pacote fechar.
 - **Fases de recompensa.** As quatro fases do plano de sete dias, antes chamadas de níveis, seguem com a tabela 20, 15, 12 e 10.
 - **Conquistas.** Primeiro pacote, meta do dia, 3 e 7 dias seguidos, 1 e 5 horas no total, e níveis 5 e 12 do Pisco.
 - **Histórico.** Os últimos 35 dias com uso ficam guardados no aparelho. Os totais não se perdem quando dias antigos saem.
@@ -115,10 +116,12 @@ Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações 
 | R22 | No Kindle, abrir um livro e voltar à biblioteca | A biblioteca não pontua. Voltar ao livro retoma |
 | R23 | Abrir a tela inicial e deslizar o cartão principal para o lado | A primeira página mostra a leitura de hoje e quanto falta para fechar o pacote. A segunda mostra o uso dos apps de gasto e o saldo. Os pontos no topo indicam a página |
 | R24 | Abrir **Meu dia** depois de alguns dias de uso | **Leitura × distração** mostra duas barras por dia, na mesma escala, e os totais de 7 dias |
-| R25 | Ouvir um audiolivro no Audible e apagar a tela | O tempo continua contando enquanto o áudio toca. Pausar o áudio por mais de 30 s encerra a contagem até o aparelho ser desbloqueado |
+| R25 | Ouvir um audiolivro no Audible e apagar a tela | O tempo continua contando enquanto o áudio toca. Pausar o áudio encerra a contagem |
 | R26 | Fechar o primeiro pacote de leitura | O Pisco passa ao nível 2, a tela inicial avisa do card novo e a **Jornada** mostra dois cards abertos |
 | R27 | Chegar ao nível 3 e escolher a cor Céu na **Jornada** | Os olhos da tela inicial e da lateral mudam de cor. Cores de níveis futuros ficam bloqueadas |
 | R28 | Subir de nível e voltar à tela inicial | O card novo aparece virado. Um toque gira o card e mostra a arte, o nome e a raridade. **Continuar** fecha e o card passa a aparecer aberto na coleção |
+| R29 | Dar play no Audible e ir para a tela inicial ou um app livre | O tempo continua contando e a notificação mostra **Ouvindo Audible**. Ao abrir um app de gasto, a escuta para de render e o saldo é gasto |
+| R30 | Com os olhos ativos, abrir um app que rende e depois um que gasta | Os olhos aparecem na cor principal e sorrindo no primeiro, e na cor de gasto da dupla no segundo |
 
 Os critérios descrevem o comportamento esperado. O registro do que foi efetivamente testado está em `docs/VALIDACAO.md`.
 

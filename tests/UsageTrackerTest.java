@@ -118,6 +118,55 @@ public final class UsageTrackerTest {
         s.sound(true);u.consume(500000+4*g,PAUSE,AUDIBLE,"P");u.consume(500000+4*g,RESUME,"reader","R");
         UsageTracker.post(ear,u.finish(500000+5*g),0,0,s);
         assert !ear.reading.containsKey("reader")&&ear.hold("reader","R","",500000+5*g,s)==Budget.IDLE:"música não dispensa o toque";
+        // Escuta fora da tela: o serviço em primeiro plano do app de escuta diz quem toca, e só vale com áudio.
+        Playback pb=new Playback();
+        assert pb.app().isEmpty();
+        pb.consume(Playback.START,KINDLE,"S");pb.consume(Playback.START,"music","S");
+        assert pb.app().isEmpty():"só apps de escuta";
+        pb.consume(Playback.START,AUDIBLE,"Player");pb.consume(Playback.START,AUDIBLE,"Download");
+        pb.consume(Playback.STOP,AUDIBLE,"Download");
+        assert pb.app().equals(AUDIBLE):"um serviço ainda aberto";
+        pb.consume(Playback.START,AUDIBLE,"Player");pb.consume(Playback.STOP,AUDIBLE,"Player");
+        assert pb.app().isEmpty():"repetir o início não segura o app";
+        pb.consume(Playback.STOP,AUDIBLE,"Player");pb.consume(Playback.CONTINUING,AUDIBLE,"Player");
+        pb.consume(Playback.START,"com.storytel","P");
+        assert pb.app().equals("com.storytel"):"vale o que começou por último";
+        pb.consume(Playback.STOP,"com.storytel","P");
+        assert pb.app().equals(AUDIBLE);
+        pb.consume(UsageTracker.SHUTDOWN,null,null);
+        assert pb.app().isEmpty():"desligar o aparelho encerra tudo";
+        Budget bg=new Budget();bg.enabled=true;bg.setBase(Budget.MIN*600);
+        bg.earning.add(AUDIBLE);bg.earning.add("reader");bg.selected.add("video");
+        Attention h=new Attention();h.touch(900000,true);h.sound(true);
+        UsageTracker w=new UsageTracker();w.reset(900000);w.consume(900000,RESUME,"mapa","M");
+        UsageTracker.post(bg,w.finish(900000+g),0,0,h,AUDIBLE);
+        assert bg.reading.get(AUDIBLE)==g&&bg.waiting.isEmpty():"ouvindo com app livre na frente";
+        assert bg.listening(AUDIBLE,"mapa","",Budget.COUNTING,true).equals(AUDIBLE)&&bg.listening(AUDIBLE,"","",Budget.COUNTING,true).equals(AUDIBLE);
+        UsageTracker.post(bg,w.finish(900000+2*g),0,0,h,"");
+        UsageTracker.post(bg,w.finish(900000+3*g),0,0,h,"mapa");
+        assert bg.reading.get(AUDIBLE)==g:"sem reprodução em segundo plano não rende";
+        h.sound(false);
+        UsageTracker.post(bg,w.finish(900000+4*g),0,0,h,AUDIBLE);
+        assert bg.reading.get(AUDIBLE)==g&&bg.listening(AUDIBLE,"mapa","",Budget.COUNTING,false).isEmpty():"pausado não rende";
+        h.sound(true);
+        w.consume(900000+4*g,PAUSE,"mapa","M");w.consume(900000+4*g,RESUME,"video","V");
+        UsageTracker.post(bg,w.finish(900000+5*g),0,0,h,AUDIBLE);
+        assert bg.reading.get(AUDIBLE)==g&&bg.used()==g:"com app de gasto na frente só gasta";
+        assert bg.listening(AUDIBLE,"video","",Budget.COUNTING,true).isEmpty()&&bg.listening(AUDIBLE,"mapa","video",Budget.COUNTING,true).isEmpty();
+        // Leitor parado na frente: o tempo que a tela não pontuou vai para a escuta, sem contar duas vezes.
+        w.consume(900000+5*g,PAUSE,"video","V");w.consume(900000+5*g,RESUME,"reader","R");
+        UsageTracker.post(bg,w.finish(900000+7*g),0,0,h,AUDIBLE);
+        assert bg.learned()==3*g&&bg.reading.get(AUDIBLE)==3*g&&!bg.reading.containsKey("reader")&&bg.waiting.isEmpty():"leitor parado e áudio tocando";
+        assert bg.listening(AUDIBLE,"reader","",Budget.IDLE,true).equals(AUDIBLE)&&bg.listening(AUDIBLE,"reader","",Budget.COUNTING,true).isEmpty();
+        h.touch(900000+7*g,true);
+        UsageTracker.post(bg,w.finish(900000+8*g),0,0,h,AUDIBLE);
+        assert bg.learned()==4*g&&bg.reading.get("reader")==g&&bg.reading.get(AUDIBLE)==3*g:"lendo e ouvindo conta uma vez";
+        // App de escuta dividindo a tela com um app livre rende. Com um app de gasto ao lado, não.
+        w.consume(900000+8*g,PAUSE,"reader","R");w.consume(900000+8*g,RESUME,"mapa","M");w.consume(900000+8*g,RESUME,AUDIBLE,"P");
+        UsageTracker.post(bg,w.finish(900000+9*g),0,0,h,AUDIBLE);
+        assert bg.reading.get(AUDIBLE)==4*g&&bg.hold(AUDIBLE,"P","mapa",900000+9*g,h)==Budget.COUNTING:"escuta ao lado de app livre";
+        assert bg.hold(AUDIBLE,"P","video",900000+9*g,h)==Budget.SHARED&&bg.hold("reader","R","mapa",900000+9*g,h)==Budget.SHARED;
+        assert bg.listening("outro","mapa","",Budget.COUNTING,true).isEmpty()&&bg.listening(null,"mapa","",Budget.COUNTING,true).isEmpty():"só app que rende";
         // App de gasto não depende de toque.
         b.selected.add("video");b.setBase(Budget.MIN*600);
         t.consume(100000+g+90000,PAUSE,"reader","R");t.consume(100000+g+90000,RESUME,"video","V");

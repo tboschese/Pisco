@@ -20,10 +20,18 @@ public final class FocusService extends Service {
     private PowerManager power;
     private KeyguardManager keyguard;
     private android.media.AudioManager audio;
-    /** front é o app sozinho na frente na última consulta desbloqueada. listening é o app de escuta que segue rendendo no escuro. */
+    /** Apps de escuta com reprodução em segundo plano, pelos eventos de uso. heardAt é o instante da última consulta que os atualizou. */
+    private final Playback playback=new Playback();
+    private long heardAt;
+    /**
+     * Reserva para o Android 9, que não registra esses eventos: front é o app sozinho na frente na última consulta
+     * desbloqueada e listening o app de escuta que estava ali quando a tela apagou.
+     */
     private String front="",listening="";
+    /** App de escuta mostrado na notificação. */
+    private String ear="";
     private long quiet;
-    private static final long QUIET=30000;
+    private static final long QUIET=30000,DARK_QUERY=10000;
     private Sidekick eyes;
     private WindowManager windows;
     private HandlerThread worker;
@@ -53,8 +61,9 @@ public final class FocusService extends Service {
         PendingIntent open=PendingIntent.getActivity(this,1,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop=PendingIntent.getService(this,2,new Intent(this,FocusService.class).setAction(END),PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this,CHANNEL)
-            .setContentTitle(!gaining?"Pisco · Controle ativo":held==Budget.COUNTING?"Pisco · Ganhando pontos":"Pisco · Contagem em espera")
-            .setContentText(gaining&&held==Budget.IDLE?"Sem toque há 2 min. Toque na tela para voltar a pontuar."
+            .setContentTitle(!ear.isEmpty()?"Pisco · Ganhando pontos":!gaining?"Pisco · Controle ativo":held==Budget.COUNTING?"Pisco · Ganhando pontos":"Pisco · Contagem em espera")
+            .setContentText(!ear.isEmpty()?"Ouvindo "+control.name(ear)+". A escuta rende mesmo fora da tela."
+                :gaining&&held==Budget.IDLE?"Sem toque há 2 min. Toque na tela para voltar a pontuar."
                 :gaining&&held==Budget.MENU?"Abra um livro para voltar a pontuar."
                 :gaining&&held==Budget.SHARED?"Com dois apps na tela, a leitura não pontua."
                 :gaining&&held==Budget.SILENT?"Sem áudio tocando. Dê play para voltar a pontuar."
@@ -73,7 +82,7 @@ public final class FocusService extends Service {
                 control.connected=true;
                 running.set(true);
                 previous=System.currentTimeMillis();uptime=SystemClock.elapsedRealtime();tracker.reset(previous);
-                control.attention.reset();dark=true;watch();
+                control.attention.reset();dark=true;playback.reset();heardAt=0;watch();
                 worker=new HandlerThread("PiscoUsage");worker.start();
                 query=new Handler(worker.getLooper());query.post(poll);
             }catch(RuntimeException e){finishSession(false);}
@@ -113,13 +122,20 @@ public final class FocusService extends Service {
             boolean sound=false;
             try{sound=audio.isMusicActive();}catch(RuntimeException ignored){}
             control.attention.sound(sound);
-            // Audiolivro com a tela apagada ou bloqueada: rende enquanto o áudio não para por mais de QUIET.
+            // Relógio atrasado pela pessoa: a próxima consulta refaz o estado desde o começo.
+            if(heardAt>now)heardAt=0;
+            // Com a tela apagada só os eventos de reprodução interessam, e só enquanto há áudio.
+            if(!awake&&sound&&now-heardAt>=DARK_QUERY)hear(heardAt>0?heardAt-UsageTracker.OVERLAP:now-UsageTracker.LOOKBACK,now);
+            // Audiolivro com a tela apagada ou bloqueada: rende enquanto o app de escuta segue tocando.
+            String who="";
             if(awake)listening="";
             else{
                 if(!dark){listening=sound&&Readers.audio(front)&&control.earns(front)?front:"";quiet=0;}
                 quiet=sound?0:quiet+Math.max(0,now-previous);
                 if(gap||quiet>QUIET)listening="";
-                if(sound&&!listening.isEmpty())control.listen(listening,now-previous);
+                String player=playback.app();
+                who=control.earns(player)?player:listening;
+                if(sound&&!gap&&!who.isEmpty())control.listen(who,now-previous);
             }
             dark=!awake;
             // Só com o aparelho desbloqueado. Após um reset a janela é longa uma vez, para reencontrar o app que já estava aberto.
@@ -131,32 +147,51 @@ public final class FocusService extends Service {
                         UsageEvents.Event e=new UsageEvents.Event();
                         while(list.hasNextEvent()){
                             list.getNextEvent(e);
-                            if(e.getTimeStamp()<=now)
+                            if(e.getTimeStamp()<=now){
                                 tracker.consume(e.getTimeStamp(),e.getEventType(),e.getPackageName(),e.getClassName());
+                                playback.consume(e.getEventType(),e.getPackageName(),e.getClassName());
+                            }
                         }
+                        heardAt=now;
                     }
-                }catch(RuntimeException ex){tracker.reset(now);}
+                }catch(RuntimeException ex){tracker.reset(now);heardAt=0;}
+                who=playback.app();
             }
             previous=now;uptime=elapsed;
             if(!unlocked())tracker.reset(now);
             String current=tracker.current();
             if(awake)front=tracker.beside().isEmpty()?current:"";
-            if(running.get())control.account(tracker.finish(now),current,tracker.activity(),tracker.beside());
+            if(running.get())control.account(tracker.finish(now),current,tracker.activity(),tracker.beside(),who);
             main.post(()->update(current));
             if(running.get())query.postDelayed(this,awake?PERIOD:1500);
         }
     };
+    /** Atualiza só a reprodução em segundo plano. As trocas de tela ficam para a consulta com o aparelho desbloqueado. */
+    private void hear(long from,long now){
+        try{
+            UsageEvents list=stats.queryEvents(Math.max(0,from),now+1);
+            if(list==null){heardAt=0;return;}
+            UsageEvents.Event e=new UsageEvents.Event();
+            while(list.hasNextEvent()){
+                list.getNextEvent(e);
+                if(e.getTimeStamp()<=now)playback.consume(e.getEventType(),e.getPackageName(),e.getClassName());
+            }
+            heardAt=now;
+        }catch(RuntimeException ex){heardAt=0;}
+    }
     private void update(String id){
         if(!running.get())return;
         if(!control.enabled()||!Access.ready(this)){finishSession(false);return;}
         boolean visible=unlocked()&&!id.isEmpty()&&control.selected(id);
         boolean blocked=visible&&control.blocked(id);
         boolean earn=visible&&control.earns(id);
+        int why=earn?control.hold:Budget.COUNTING;
+        String heard=control.heard;
+        eyes.mode(!earn?Sidekick.SPEND:why==Budget.COUNTING||!heard.isEmpty()?Sidekick.EARN:Sidekick.WAIT);
         if(visible&&!blocked&&control.pet)eyes.show();else eyes.hide();
         if(blocked)showPause(id);else hidePause();
-        int why=earn?control.hold:Budget.COUNTING;
-        if(earn!=gaining||why!=held||lastMinutes!=(control.left()+59999L)/60000L){
-            gaining=earn;held=why;
+        if(earn!=gaining||why!=held||!heard.equals(ear)||lastMinutes!=(control.left()+59999L)/60000L){
+            gaining=earn;held=why;ear=heard;
             try{getSystemService(NotificationManager.class).notify(ID,status());}catch(RuntimeException ignored){}
         }
     }

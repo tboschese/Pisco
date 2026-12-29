@@ -19,6 +19,11 @@ final class Sidekick extends View {
     private final WindowManager.LayoutParams lp;
     private final Paint brush=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int size,slop;
+    /** SPEND no app que gasta saldo, EARN no que está rendendo e WAIT no que rende mas está em espera. */
+    static final int SPEND=0,EARN=1,WAIT=2;
+    private final Path path=new Path();
+    private final RectF shell=new RectF();
+    private int mode=SPEND;
     private boolean shown,dragged,left;
     private final Handler ui=new Handler(Looper.getMainLooper());
     private TextView bubble;
@@ -67,8 +72,15 @@ final class Sidekick extends View {
            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
            PixelFormat.TRANSLUCENT);
         lp.gravity=Gravity.LEFT|Gravity.TOP;lp.setTitle("Pisco lateral");
-        left=state.prefs.getBoolean("left",false);setContentDescription("Pisco. Toque para consultar o saldo. Arraste para mudar de lado.");
+        left=state.prefs.getBoolean("left",false);setContentDescription("Pisco, gastando saldo. Toque para consultar o saldo. Arraste para mudar de lado.");
         setClickable(true);
+    }
+    void mode(int next){
+        if(mode==next)return;
+        mode=next;closeBubble();
+        setContentDescription((next==EARN?"Pisco, ganhando saldo.":next==WAIT?"Pisco, com a contagem em espera.":"Pisco, gastando saldo.")
+            +" Toque para consultar o saldo. Arraste para mudar de lado.");
+        invalidate();
     }
     int width(){return Math.max(0,getResources().getDisplayMetrics().widthPixels-size);}
     int height(){return Math.max(0,getResources().getDisplayMetrics().heightPixels-size*2);}
@@ -84,6 +96,11 @@ final class Sidekick extends View {
         long n=(state.left()+999)/1000;
         String text=String.format(Locale.getDefault(),"%d min %02d s",n/60,n%60);
         if(n%60==0)text=(n/60)+" min";else if(n<60)text=n+" s";
+        if(mode!=SPEND){
+            // No app que rende interessa também quanto falta para o pacote fechar.
+            long[] pack=state.pack();long wait=(pack[0]+59999L)/60000L;
+            text="Saldo "+text+"\nFaltam "+wait+" min para +"+pack[1]/60000L+" min";
+        }
         TextView tv=bubble=new TextView(getContext());
         tv.setText(text);tv.setTextSize(16);tv.setTextColor(INK);
         tv.setTypeface(Typeface.DEFAULT_BOLD);tv.setPadding(size/4,size/7,size/4,size/7);
@@ -118,17 +135,39 @@ final class Sidekick extends View {
         return true;
     }
     // Both pause bars remain visible on light and dark backgrounds.
-    private void eye(Canvas c,float x,float gaze,float openness){
+    private void lid(Canvas c,float x,float y,float bend){
+        brush.setColor(INK);brush.setStyle(Paint.Style.STROKE);brush.setStrokeWidth(1.5f);brush.setStrokeCap(Paint.Cap.ROUND);
+        path.rewind();path.moveTo(x-8.9f,y);path.quadTo(x-.5f,y+bend,x+7.9f,y);c.drawPath(path,brush);
+        brush.setStyle(Paint.Style.FILL);
+    }
+    /** upper e lower fecham as pálpebras de 0 a 1: a de baixo sobe no sorriso do ganho e a de cima pesa na espera. */
+    private void eye(Canvas c,float x,float gaze,float openness,int tone,float upper,float lower){
+        brush.setStyle(Paint.Style.FILL);
         brush.setColor(INK);
         c.drawRoundRect(x-11,2,x+11,46,11,11,brush);
-        brush.setColor(state.tint);
-        c.drawRoundRect(x-9.6f,3.4f,x+9.6f,44.6f,9.6f,9.6f,brush);
+        shell.set(x-9.6f,3.4f,x+9.6f,44.6f);
+        brush.setColor(tone);
+        c.drawRoundRect(shell,9.6f,9.6f,brush);
         c.save();
         c.scale(1,openness,x,22);
         brush.setColor(Color.WHITE);
         c.drawOval(x-8.5f,11,x+7.5f,33,brush);
         brush.setColor(INK);
         c.drawOval(x-6+gaze,13,x+5+gaze,31,brush);
+        c.restore();
+        if(upper<=.01f&&lower<=.01f)return;
+        c.save();
+        path.rewind();path.addRoundRect(shell,9.6f,9.6f,Path.Direction.CW);c.clipPath(path);
+        if(upper>.01f){
+            float y=10.5f+23*upper;
+            brush.setColor(tone);c.drawRect(x-10,3,x+10,y,brush);
+            lid(c,x,y,2.6f*(1-upper));
+        }
+        if(lower>.01f){
+            float y=33.5f-23*lower;
+            brush.setColor(tone);c.drawRect(x-10,y,x+10,45,brush);
+            lid(c,x,y,-3.2f);
+        }
         c.restore();
     }
     @Override protected void onDraw(Canvas c){
@@ -139,8 +178,12 @@ final class Sidekick extends View {
         boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled();
         float openness=animate?Math.min(1f,Math.max(.08f,Math.abs(phase-5700)/95f)):1f;
         float gaze=animate && phase>=3400 && phase<3850 && bubble==null?1.6f:-2.3f;
-        eye(c,12,gaze,openness);
-        eye(c,36,gaze,openness);
+        // Cada situação tem a cor da dupla e uma expressão, para não depender só da cor.
+        int tone=mode==SPEND?state.spendTint:state.tint;
+        float upper=mode==WAIT?.5f:0,lower=mode==EARN?.36f:0;
+        if(mode==EARN)gaze=-.5f;
+        eye(c,12,gaze,openness,tone,upper,lower);
+        eye(c,36,gaze,openness,tone,upper,lower);
         // Sleep until the next expression instead of continuously redrawing the window.
         if(shown && animate)postInvalidateDelayed(phase<3400?3400-phase:phase<3850?3850-phase:phase<5600?5600-phase:24);
     }

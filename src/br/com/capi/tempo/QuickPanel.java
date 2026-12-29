@@ -71,7 +71,8 @@ final class QuickPanel extends ScrollView {
     }
     /** Selo redondo com um sinal ou número. */
     TextView badge(String mark,int color,int size){
-        TextView v=text(mark,size*5/9,INK,true);v.setBackground(shape(color,size/3));v.setGravity(Gravity.CENTER);
+        // Marca de três caracteres, como N12, precisa de letra menor para caber numa linha.
+        TextView v=text(mark,mark.length()>2?size*2/5:size*5/9,INK,true);v.setSingleLine();v.setBackground(shape(color,size/3));v.setGravity(Gravity.CENTER);
         v.setMinimumWidth(dp(size));v.setMinimumHeight(dp(size));return v;
     }
     /** Linha de app com ícone e caixa de seleção. A linha toda alterna a escolha. */
@@ -626,6 +627,10 @@ final class QuickPanel extends ScrollView {
             Eyes face=new Eyes(host);face.tint(Levels.COLORS[i]);face.mood(open?Eyes.AWAKE:Eyes.SLEEPY);if(!open)face.setAlpha(.35f);
             FrameLayout ring=new FrameLayout(host);ring.setBackground(shape(on?0xffe1c7ff:0x00000000,14));ring.setPadding(dp(5),dp(5),dp(5),dp(5));
             ring.addView(face,new FrameLayout.LayoutParams(dp(38),dp(34)));
+            // O ponto mostra a outra metade da dupla, usada no app que gasta saldo.
+            GradientDrawable dot=shape(Levels.SPENDING[i],7);dot.setStroke(dp(2),on?0xffe1c7ff:PAPER);
+            View pair=new View(host);pair.setBackground(dot);if(!open)pair.setAlpha(.35f);
+            ring.addView(pair,new FrameLayout.LayoutParams(dp(14),dp(14),Gravity.BOTTOM|Gravity.END));
             cell.addView(ring,new LinearLayout.LayoutParams(-2,-2));
             TextView label=add(cell,text(open?Levels.COLOR_NAMES[i]:"Nível "+Levels.COLOR_LEVELS[i],11,open?INK:MUTED,on),4);
             label.setGravity(Gravity.CENTER);
@@ -633,7 +638,7 @@ final class QuickPanel extends ScrollView {
             if(open)cell.setOnClickListener(v->{data.skin(color);page.dlg.dismiss();update();journey();});
             swatches.addView(cell,new LinearLayout.LayoutParams(0,-2,1));
         }
-        add(colors,text("A cor vale para os olhos na tela inicial e na lateral. Novas cores chegam nos níveis 3, 5, 7, 9 e 12.",13,MUTED,false),10);
+        add(colors,text("Cada cor é uma dupla. A principal aparece na tela inicial e na lateral enquanto você ganha saldo. A do ponto entra na lateral quando o app aberto gasta saldo. Novas duplas chegam nos níveis 3, 5, 7, 9 e 12.",13,MUTED,false),10);
     }
     private void showCard(int level){
         Dialog dlg=new Dialog(host,android.R.style.Theme_Material_NoActionBar);

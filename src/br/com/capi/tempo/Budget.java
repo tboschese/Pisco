@@ -86,10 +86,23 @@ final class Budget {
     }
     /** Por que o app que rende, aberto agora, não está pontuando. COUNTING quando está. */
     int hold(String id,String cls,String beside,long now,Attention a){
-        if(beside!=null&&!beside.isEmpty())return SHARED;
+        boolean shared=beside!=null&&!beside.isEmpty();
+        if(shared&&selected.contains(beside))return SHARED;
+        // A escuta rende com qualquer app que não gaste saldo ao lado.
+        if(a!=null&&a.sound()&&Readers.audio(id))return COUNTING;
+        if(shared)return SHARED;
         if(!reading(id,cls))return MENU;
-        if(a==null||(Readers.audio(id)&&a.sound())||a.counted(now-1,now)>0)return COUNTING;
+        if(a==null||a.counted(now-1,now)>0)return COUNTING;
         return Readers.audio(id)?SILENT:IDLE;
+    }
+    /**
+     * App de escuta que rende fora da tela neste instante, ou vazio. Não vale com app de gasto à vista
+     * nem quando o próprio app da frente já está pontuando. hold é o motivo de espera do app da frente.
+     */
+    String listening(String playing,String front,String beside,int hold,boolean sound){
+        if(!enabled||!sound||playing==null||!earning.contains(playing))return "";
+        if(selected.contains(front)||selected.contains(beside))return "";
+        return earning.contains(front)&&hold==COUNTING?"":playing;
     }
     boolean credit(String id,int minutes) {
         if(minutes<1||minutes>100000||id==null||id.length()>300||id.isEmpty()||!credited.add(id))return false;

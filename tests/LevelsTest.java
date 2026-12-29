@@ -11,6 +11,8 @@ public class LevelsTest {
         ok(Levels.missing(0)==P&&Levels.missing(P+60000)==2*P-60000&&Levels.missing(66*P)==0,"quanto falta");
         ok(Levels.progress(0)==0&&Levels.progress(2*P)==500&&Levels.progress(66*P)==1000,"caminho dentro do nível");
         ok(Levels.unlocked(0,1)&&!Levels.unlocked(1,2)&&Levels.unlocked(1,3)&&!Levels.unlocked(5,11)&&Levels.unlocked(5,12)&&!Levels.unlocked(9,12)&&!Levels.unlocked(-1,12),"cores por nível");
+        ok(Levels.SPENDING.length==Levels.COLORS.length&&Levels.spending(1,2)==Levels.SPENDING[0]&&Levels.spending(1,3)==Levels.SPENDING[1],"dupla de cores segue o nível");
+        for(int i=0;i<Levels.COLORS.length;i++)for(int j=0;j<Levels.COLORS.length;j++)ok(Levels.SPENDING[i]!=Levels.COLORS[j],"cor de gasto nunca repete uma de ganho");
         ok(Levels.tint(1,2)==Levels.COLORS[0]&&Levels.tint(1,3)==Levels.COLORS[1]&&Levels.tint(42,12)==Levels.COLORS[0],"cor bloqueada volta para a lima");
         ok(Levels.rarity(1)==0&&Levels.rarity(3)==0&&Levels.rarity(4)==1&&Levels.rarity(9)==2&&Levels.rarity(10)==3&&Levels.rarity(12)==3&&Levels.rarity(0)==0&&Levels.rarity(40)==3,"raridade por faixa de três níveis");
         ok(Levels.card(1).equals("card_01")&&Levels.card(12).equals("card_12"),"nomes dos cards");

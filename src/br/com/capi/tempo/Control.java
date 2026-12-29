@@ -21,8 +21,10 @@ final class Control {
     final Attention attention=new Attention();
     /** Motivo de o app que rende, aberto agora, não pontuar. Budget.COUNTING quando pontua ou não há app que rende na tela. */
     volatile int hold;
-    /** Cor escolhida para o Pisco, o nível já visto na coleção e a cor em uso, já validada pelo nível. */
-    volatile int skin,seenLevel,tint=Levels.COLORS[0];
+    /** App de escuta que está rendendo fora da tela agora. Vazio quando não há. */
+    volatile String heard="";
+    /** Cor escolhida para o Pisco, o nível já visto na coleção e a dupla em uso, já validada pelo nível: tint no ganho e spendTint no gasto. */
+    volatile int skin,seenLevel,tint=Levels.COLORS[0],spendTint=Levels.SPENDING[0];
     private final Context ctx;
     private volatile Map<String,String> labels=Collections.emptyMap(),reasons=Collections.emptyMap();
     private volatile Map<String,Integer> kinds=Collections.emptyMap();
@@ -59,7 +61,7 @@ final class Control {
         toured=prefs.getBoolean("toured",false);
         skin=prefs.getInt("skin",0);seenLevel=prefs.getInt("seenLevel",0);
         if(seenLevel==0)seenLevel=level();
-        tint=Levels.tint(skin,level());
+        tint=Levels.tint(skin,level());spendTint=Levels.spending(skin,level());
         try{
             JSONObject map=new JSONObject(prefs.getString("names","{}"));
             Map<String,String> savedLabels=new HashMap<>();
@@ -91,19 +93,22 @@ final class Control {
             .putString("reading",new JSONObject(b.reading).toString()).putString("waiting",new JSONObject(b.waiting).toString()).putString("usage",new JSONObject(b.usage).toString()).apply();
     }
     synchronized void today(){if(b.rollover(LocalDate.now().toEpochDay()))persist();}
-    synchronized void account(List<UsageTracker.Span> spans,String app,String cls,String beside){
-        if(!b.enabled){hold=Budget.COUNTING;return;}
+    /** playing é o app de escuta com reprodução em segundo plano, ou vazio. Só vale com áudio tocando e no grupo que rende. */
+    synchronized void account(List<UsageTracker.Span> spans,String app,String cls,String beside,String playing){
+        if(!b.enabled){hold=Budget.COUNTING;heard="";return;}
         ZonedDateTime now=ZonedDateTime.now();
         boolean reset=b.rollover(now.toLocalDate().toEpochDay());
         long midnight=now.toLocalDate().atStartOfDay(now.getZone()).toInstant().toEpochMilli();
         long before=b.bonus;
-        UsageTracker.post(b,spans,midnight,changed,attention);
+        UsageTracker.post(b,spans,midnight,changed,attention,playing);
         String id=b.watches(app)?app:"";
         hold=b.earning.contains(id)?b.hold(id,cls,beside,System.currentTimeMillis(),attention):Budget.COUNTING;
-        if(reset||before!=b.bonus||!id.equals(observed)||(!id.isEmpty()&&SystemClock.elapsedRealtime()-saved>=5000))persist();
+        heard=b.listening(playing,app,beside,hold,attention.sound());
+        // A escuta fora da tela também avança o pacote, e ele precisa sobreviver a uma parada do serviço.
+        if(reset||before!=b.bonus||!id.equals(observed)||((!id.isEmpty()||!heard.isEmpty())&&SystemClock.elapsedRealtime()-saved>=5000))persist();
         observed=id;
     }
-    /** Áudio com a tela apagada: o app de escuta que ficou na frente recebe o intervalo direto. */
+    /** Áudio com a tela apagada: o app de escuta recebe o intervalo direto. */
     synchronized void listen(String id,long ms){
         if(!b.enabled||!b.earning.contains(id)||ms<=0||ms>30000)return;
         today();
@@ -117,6 +122,8 @@ final class Control {
     synchronized boolean hasApps(){return !b.selected.isEmpty()||!b.earning.isEmpty();}
     synchronized boolean enabled(){return b.enabled;}
     synchronized long left(){today();return b.left();}
+    /** Leitura que falta para fechar o pacote e o saldo que ele libera. */
+    synchronized long[] pack(){today();return new long[]{b.untilPack(),b.reward()};}
     synchronized boolean credit(String key,int amount){
         today();
         boolean earned=b.credit(key,amount);if(earned)persist();return earned;
@@ -175,7 +182,7 @@ final class Control {
     synchronized int level(){return Levels.level(b.journal.totalRead(b.learned()));}
     synchronized void skin(int color){
         if(!Levels.unlocked(color,level()))return;
-        skin=color;tint=Levels.COLORS[color];persist();
+        skin=color;tint=Levels.COLORS[color];spendTint=Levels.SPENDING[color];persist();
     }
     /** Marca o card de um nível como revelado. Nunca passa do nível alcançado nem volta atrás. */
     synchronized void sawLevel(int shown){int now=Math.min(shown,level());if(now>seenLevel){seenLevel=now;persist();}}

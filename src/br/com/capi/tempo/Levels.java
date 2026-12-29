@@ -11,6 +11,11 @@ final class Levels {
     static final int[] PACKS={0,1,3,6,10,15,21,28,36,45,55,66};
     /** Cores do Pisco, com o nível que libera cada uma. */
     static final int[] COLORS={0xffd3ff32,0xff8fdcff,0xffffb37a,0xffd0a8ff,0xffff9ec0,0xffffd24a};
+    /**
+     * Par de cada cor: a principal aparece na tela inicial e quando o app aberto rende saldo, e esta quando ele gasta.
+     * São todas quentes, para o gasto ser reconhecido em qualquer dupla.
+     */
+    static final int[] SPENDING={0xffff8f70,0xffffb84d,0xffff6f86,0xffff8a8a,0xffff9d4d,0xffff6b6b};
     static final String[] COLOR_NAMES={"Lima","Céu","Pêssego","Lilás","Rosa","Ouro"};
     static final int[] COLOR_LEVELS={1,3,5,7,9,12};
     /** Raridade do card de cada faixa de três níveis. */
@@ -35,6 +40,7 @@ final class Levels {
     static boolean unlocked(int color,int level){return color>=0&&color<COLORS.length&&level>=COLOR_LEVELS[color];}
     /** Cor em uso. Uma escolha ainda bloqueada ou inválida volta para a lima. */
     static int tint(int color,int level){return unlocked(color,level)?COLORS[color]:COLORS[0];}
+    static int spending(int color,int level){return unlocked(color,level)?SPENDING[color]:SPENDING[0];}
     /** Nome do recurso do card de um nível, de 1 a 12. */
     static String card(int level){return "card_"+(level<10?"0":"")+level;}
 }

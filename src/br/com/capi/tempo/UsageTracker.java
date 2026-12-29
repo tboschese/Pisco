@@ -78,22 +78,31 @@ final class UsageTracker {
     static boolean safeGap(long wall,long elapsed){
         return wall>=0&&elapsed>=0&&elapsed<=30000&&Math.abs(wall-elapsed)<=1500;
     }
-    static void post(Budget b,List<Span> spans,long midnight,long since){post(b,spans,midnight,since,null);}
+    static void post(Budget b,List<Span> spans,long midnight,long since){post(b,spans,midnight,since,null,"");}
+    static void post(Budget b,List<Span> spans,long midnight,long since,Attention a){post(b,spans,midnight,since,a,"");}
     /**
-     * O gasto conta com o app na frente ou dividindo a tela. O ganho pede o app sozinho, na tela de leitura
-     * e com toque recente. O resto do tempo no app que rende fica registrado como espera.
+     * O gasto conta com o app na frente ou dividindo a tela. A leitura pede o app sozinho, na tela de leitura
+     * e com toque recente. A escuta só pede áudio tocando e nenhum app de gasto à vista: playing é o app de
+     * escuta que toca fora da tela e recebe o tempo que a tela não pontuou. Nenhum intervalo conta duas vezes.
+     * O resto do tempo no app que rende fica registrado como espera.
      */
-    static void post(Budget b,List<Span> spans,long midnight,long since,Attention a){
+    static void post(Budget b,List<Span> spans,long midnight,long since,Attention a,String playing){
+        boolean sound=a!=null&&a.sound();
+        String ear=sound&&playing!=null&&b.earning.contains(playing)?playing:"";
         for(Span s:spans){
             long from=Math.max(Math.max(midnight,since),s.begin),ms=s.end-from;
             if(ms<=0)continue;
             boolean shared=!s.beside.isEmpty();
             if(b.selected.contains(s.id))b.apply(s.id,ms);
             else if(shared&&b.selected.contains(s.beside)){b.apply(s.beside,ms);b.skip(s.id,ms);}
-            else if(!b.earning.contains(s.id)){if(shared)b.skip(s.beside,ms);}
-            else{
-                long good=shared||!b.reading(s.id,s.cls)?0:a==null||(Readers.audio(s.id)&&a.sound())?ms:a.counted(from,s.end);
-                b.apply(s.id,good);b.skip(s.id,ms-good);
+            else if(!b.earning.contains(s.id)){
+                if(!ear.isEmpty())b.apply(ear,ms);
+                else if(shared)b.skip(s.beside,ms);
+            }else{
+                long good=sound&&Readers.audio(s.id)?ms:shared||!b.reading(s.id,s.cls)?0:a==null?ms:a.counted(from,s.end);
+                b.apply(s.id,good);
+                if(good<ms&&!ear.isEmpty()&&!ear.equals(s.id))b.apply(ear,ms-good);
+                else b.skip(s.id,ms-good);
             }
         }
     }

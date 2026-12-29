@@ -53,13 +53,21 @@ assert.match(read("src/br/com/capi/tempo/QuickPanel.java"),/"Ver o passeio"[\s\S
 const service=read("src/br/com/capi/tempo/FocusService.java");
 assert.match(service,/FLAG_NOT_TOUCH_MODAL\s*\|WindowManager\.LayoutParams\.FLAG_WATCH_OUTSIDE_TOUCH/);
 assert.match(service,/ACTION_OUTSIDE\)\s*control\.attention\.touch\(System\.currentTimeMillis\(\),Build\.VERSION\.SDK_INT<31\|\|\(e\.getX\(\)==0&&e\.getY\(\)==0\)\)/);
-assert.match(service,/control\.attention\.reset\(\);dark=true;watch\(\);/);
+assert.match(service,/control\.attention\.reset\(\);dark=true;playback\.reset\(\);heardAt=0;watch\(\);/);
 assert.match(service,/removeViewImmediate\(watcher\)/);
-assert.match(read("src/br/com/capi/tempo/Control.java"),/UsageTracker\.post\(b,spans,midnight,changed,attention\)/);
+assert.match(read("src/br/com/capi/tempo/Control.java"),/UsageTracker\.post\(b,spans,midnight,changed,attention,playing\)/);
 assert.match(read("docs/PRIVACIDADE.md"),/Não sabe onde foi o toque/);
-// Audiolivro no escuro: só o app de escuta que estava sozinho na frente, com áudio, e com limite de silêncio.
+// Audiolivro fora da tela: vale o app de escuta com reprodução em segundo plano. No Android 9 fica a reserva
+// do app que estava sozinho na frente quando a tela apagou, com limite de silêncio.
 assert.match(service,/if\(!dark\)\{listening=sound&&Readers\.audio\(front\)&&control\.earns\(front\)\?front:"";quiet=0;\}/);
-assert.match(service,/if\(gap\|\|quiet>QUIET\)listening="";\s*if\(sound&&!listening\.isEmpty\(\)\)control\.listen\(listening,now-previous\);/);
+assert.match(service,/if\(gap\|\|quiet>QUIET\)listening="";\s*String player=playback\.app\(\);\s*who=control\.earns\(player\)\?player:listening;\s*if\(sound&&!gap&&!who\.isEmpty\(\)\)control\.listen\(who,now-previous\);/);
+assert.match(service,/tracker\.consume\(e\.getTimeStamp\(\),e\.getEventType\(\),e\.getPackageName\(\),e\.getClassName\(\)\);\s*playback\.consume\(e\.getEventType\(\),e\.getPackageName\(\),e\.getClassName\(\)\);/);
+assert.match(service,/if\(!awake&&sound&&now-heardAt>=DARK_QUERY\)hear\(/);
+assert.match(service,/control\.account\(tracker\.finish\(now\),current,tracker\.activity\(\),tracker\.beside\(\),who\);/);
+assert.match(service,/"Ouvindo "\+control\.name\(ear\)/);
+assert.match(read("src/br/com/capi/tempo/Control.java"),/\(\(!id\.isEmpty\(\)\|\|!heard\.isEmpty\(\)\)&&SystemClock\.elapsedRealtime\(\)-saved>=5000\)\)persist\(\);/);
+// Olhos da lateral: cor da dupla e expressão próprias para gasto, ganho e espera.
+assert.match(service,/eyes\.mode\(!earn\?Sidekick\.SPEND:why==Budget\.COUNTING\|\|!heard\.isEmpty\(\)\?Sidekick\.EARN:Sidekick\.WAIT\);/);
 assert.match(service,/if\(awake\)front=tracker\.beside\(\)\.isEmpty\(\)\?current:"";/);
 // Cartão principal em páginas, com a leitura primeiro.
 const panel=read("src/br/com/capi/tempo/QuickPanel.java");
@@ -70,7 +78,10 @@ assert.match(read("src/br/com/capi/tempo/Slides.java"),/go\(\(getScrollX\(\)\+ge
 // Níveis do Pisco: coleção na Jornada, doze cards no pacote e cor aplicada aos olhos.
 assert.match(panel,/collection\(rows,j\.totalRead\(read\),page\);/);
 assert.match(panel,/eyes\.tint\(data\.tint\);/);
-assert.match(read("src/br/com/capi/tempo/Sidekick.java"),/brush\.setColor\(state\.tint\);/);
+const side=read("src/br/com/capi/tempo/Sidekick.java");
+assert.match(side,/int tone=mode==SPEND\?state\.spendTint:state\.tint;/);
+assert.match(side,/float upper=mode==WAIT\?\.5f:0,lower=mode==EARN\?\.36f:0;/);
+assert.match(panel,/shape\(Levels\.SPENDING\[i\],7\)/);
 for(let n=1;n<=12;n++)assert.ok(fs.existsSync(`res/drawable-nodpi/card_${String(n).padStart(2,"0")}.webp`),"card "+n);
 // Subida de nível: o card fica virado até a revelação, que só marca o nível como visto ao fechar.
 const reveal=read("src/br/com/capi/tempo/Reveal.java");
@@ -81,4 +92,4 @@ assert.doesNotMatch(panel,/private void journey\(\)\{\s*data\.sawLevel/);
 assert.match(read("src/br/com/capi/tempo/Control.java"),/void sawLevel\(int shown\)\{int now=Math\.min\(shown,level\(\)\);if\(now>seenLevel\)/);
 assert.match(reveal,/ValueAnimator\.ofFloat\(0,540\)/);
 assert.match(reveal,/for\(ValueAnimator a:running\)a\.cancel\(\);\s*if\(done!=null\)done\.run\(\);/);
-console.log("Configuração do VS Code, isolamento do manifesto Dev, orientação de configuração restrita, pacote da Play, passeio guiado, sinal de toque, audiolivro, cartão em páginas, coleção e revelação do card OK");
+console.log("Configuração do VS Code, isolamento do manifesto Dev, orientação de configuração restrita, pacote da Play, passeio guiado, sinal de toque, audiolivro fora da tela, olhos por situação, cartão em páginas, coleção e revelação do card OK");
