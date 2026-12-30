@@ -8,7 +8,7 @@ A Play é o caminho de distribuição do Pisco. Em instalação por arquivo, o A
 bash dev.sh bundle
 ```
 
-O comando roda os testes e gera `build/Pisco.aab`, com o identificador `br.com.capi.tempo`. Ele confere a assinatura, a estrutura do pacote, o identificador e se o pacote não está marcado como depurável.
+O comando roda os testes e gera `build/Pisco.aab`, com o identificador `br.com.capi.tempo`. Ele confere a assinatura, a estrutura do pacote, o identificador e se o pacote não está marcado como depurável. A esteira em `.github/workflows/ci.yml` roda os testes e gera o APK Dev em cada push. O envio à Play fica em `.github/workflows/play.yml`, disparado à mão em **Actions → Play interno**.
 
 - **Versão:** a Play recusa um código de versão já enviado. Para os envios seguintes, use `PISCO_VERSION_CODE=11 PISCO_VERSION_NAME=0.5.2 bash dev.sh bundle` ou atualize o manifesto e os documentos em conjunto.
 - **Bundletool:** a versão 1.18.3 é baixada do repositório oficial para `~/.android/` e conferida por SHA-256. `PISCO_BUNDLETOOL` aponta para outra cópia.
@@ -21,8 +21,21 @@ Na primeira execução, o comando cria `~/.android/pisco-upload.p12` e a senha e
 - Guarde uma cópia das duas fora deste computador. Sem elas, novos envios dependem de pedir à Play a troca da chave de upload.
 - Ao criar o app no Console, aceite a assinatura de apps da Play. A Play guarda a chave de distribuição e a chave local serve só para enviar.
 - `PISCO_UPLOAD_KEY` e `PISCO_UPLOAD_PASS_FILE` apontam para outra chave.
+- A esteira da Play usa os mesmos arquivos, reconstruídos a partir dos segredos `PISCO_UPLOAD_KEY_BASE64` e `PISCO_UPLOAD_PASS`. Sem esses segredos o fluxo para antes de gerar o pacote, para não criar outra chave de upload.
 
 O app distribuído pela Play é assinado com a chave da Play. Um Pisco instalado antes por arquivo com o mesmo identificador precisa ser desinstalado, e os dados dele se perdem. O Pisco Dev usa outro identificador e convive com o da loja.
+
+## Esteira da Play
+
+O fluxo **Play interno** gera o AAB e envia ao teste interno. Ele pede o código e o nome da versão. O próximo envio precisa de código 11 ou maior.
+
+No GitHub, em **Settings → Secrets and variables → Actions**, cadastre:
+
+1. `PISCO_UPLOAD_KEY_BASE64`: `base64 < ~/.android/pisco-upload.p12 | tr -d '\n'`
+2. `PISCO_UPLOAD_PASS`: o conteúdo de `~/.android/pisco-upload.pass`
+3. `PLAY_SERVICE_ACCOUNT_JSON`: o JSON da conta de serviço ligada ao app no Play Console, com permissão de enviar versões no teste interno
+
+A conta de serviço precisa da API Google Play Android Developer ativada no projeto do Google Cloud. Os segredos não entram no repositório.
 
 ## Teste interno
 

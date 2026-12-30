@@ -12,7 +12,7 @@ Trabalhe na raiz desta pasta. Responda em português brasileiro. O projeto é um
 
 ## Fluxo local
 
-1. Use `bash dev.sh test` como referência inicial. Ele cobre Java puro, JavaScript e o manifesto Dev sem o SDK Android.
+1. Use `bash dev.sh test` como referência inicial. Ele cobre Java puro, JavaScript e o manifesto Dev sem o SDK Android. A esteira em `.github/workflows/ci.yml` roda o mesmo comando em cada push e pull request.
 2. Use `bash dev.sh check` para conferir a plataforma 36 e preparar a referência Java do editor. Este projeto usa Bash e o SDK diretamente. Não há Gradle Wrapper.
 3. Após alterar comportamento, inclua uma regressão nas suítes correspondentes. Rode os testes e, se o SDK estiver disponível, `bash dev.sh build`. O script valida pacote, atividade inicial, alinhamento e assinatura.
 4. Quando a tarefa incluir instalação, prefira `bash dev.sh install` no aparelho autorizado. Se houver vários, use `ANDROID_SERIAL`. Preserve o pacote anterior, as permissões do usuário e os dados. Guarde a mensagem de erro antes de sugerir uma correção.
