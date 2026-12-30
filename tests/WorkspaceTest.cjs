@@ -81,6 +81,8 @@ assert.match(panel,/eyes\.tint\(data\.tint\);/);
 const side=read("src/br/com/capi/tempo/Sidekick.java");
 assert.match(side,/int tone=mode==SPEND\?state\.spendTint:state\.tint;/);
 assert.match(side,/float upper=mode==WAIT\?\.5f:0,lower=mode==EARN\?\.36f:0;/);
+assert.match(read("src/br/com/capi/tempo/Control.java"),/if\(!prefs\.getBoolean\("quietVoice",false\)\)\{\s*voice=false;/);
+assert.match(read("src/br/com/capi/tempo/Control.java"),/else voice=prefs\.getBoolean\("voice",false\);/);
 assert.match(panel,/shape\(Levels\.SPENDING\[i\],7\)/);
 for(let n=1;n<=12;n++)assert.ok(fs.existsSync(`res/drawable-nodpi/card_${String(n).padStart(2,"0")}.webp`),"card "+n);
 // Subida de nível: o card fica virado até a revelação, que só marca o nível como visto ao fechar.

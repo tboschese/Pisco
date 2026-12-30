@@ -45,7 +45,12 @@ final class Control {
         b.mode=prefs.getInt("levelMode",0);
         // Antes o progresso era a fração de um ponto, em centésimos de ms multiplicados pela taxa.
         b.progress=Math.max(0,Math.min(Budget.PACK-1,prefs.contains("pack")?prefs.getLong("pack",0):prefs.getLong("progress100",0)/b.rate()));
-        pet=prefs.getBoolean("pet",false);voice=prefs.getBoolean("voice",true);
+        pet=prefs.getBoolean("pet",false);
+        // A fala vinha ligada por padrão. Na atualização ela passa a ficar desligada, e quem quiser pode religar em Ajustes.
+        if(!prefs.getBoolean("quietVoice",false)){
+            voice=false;
+            prefs.edit().putBoolean("quietVoice",true).putBoolean("voice",false).apply();
+        }else voice=prefs.getBoolean("voice",false);
         wanted=prefs.getBoolean("wanted",false);
         b.selected.addAll(prefs.getStringSet("selected",Collections.emptySet()));
         b.earning.addAll(prefs.getStringSet("earning",Collections.emptySet()));
@@ -85,7 +90,7 @@ final class Control {
         prefs.edit().putLong("day",b.day).putLong("exchangeBase",b.base).putLong("bonus",b.bonus)
             .putLong("appBonus",b.appBonus).putLong("pack",b.progress).remove("progress100").putLong("excess",b.excess)
             .putLong("planStart",b.start).putInt("levelMode",b.mode)
-            .putBoolean("pet",pet).putBoolean("voice",voice).putBoolean("wanted",wanted)
+            .putBoolean("pet",pet).putBoolean("voice",voice).putBoolean("quietVoice",true).putBoolean("wanted",wanted)
             .putBoolean("onboarded",onboarded).putBoolean("toured",toured).putInt("skin",skin).putInt("seenLevel",seenLevel).putString("profileName",profileName).remove("profileAccount")
             .putString("journal",b.journal.save())
             .putStringSet("selected",new HashSet<>(b.selected)).putStringSet("credited",new HashSet<>(b.credited))

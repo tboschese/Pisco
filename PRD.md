@@ -22,7 +22,7 @@ Uma pessoa escolhe Kindle e um leitor de PDF para ganhar pontos. Escolhe Instagr
 | Primeiro nível | 10 minutos em app de ganho liberam 20 minutos, em pacote fechado | Definido pelo usuário em 28/12/2026, depois de achar 30 minutos e o ganho gradual fáceis demais |
 | Progressão | Reduzir a recompensa gradualmente ao longo das semanas | Definido pelo usuário |
 | Níveis seguintes | Liberar 15, 12 e 10 minutos. Permitir fixar um nível | Definido pelo usuário em 28/12/2026 |
-| Motivação | Olhos do Pisco na lateral, com consulta por toque e fala opcional | Implementado, validar no aparelho |
+| Motivação | Olhos do Pisco na lateral, com consulta por toque. A fala é opcional e começa desligada | Implementado, validar no aparelho |
 | Jornada | Meta diária de 10 min, sequência de dias, níveis com nome e oito conquistas | Implementado, validar no piloto |
 | Perfil | Só o nome, guardado no aparelho. Sem conta, login ou sincronização, por decisão do usuário | Implementado |
 | Livros internos | Forma adicional de ganhar tempo | Implementada, validação física pendente |
@@ -101,7 +101,7 @@ Toda meia-noite local renova o saldo inicial e zera consumo, pontos e frações 
 | R07 | Bloquear a tela ou pausar o controle | Não computar o intervalo inativo. Validar a retomada no aparelho |
 | R08 | Virar o dia 7 para o dia 8 em automático | Renovar a base e exibir 25 pontos por 10 min. No modo fixo, manter a taxa escolhida |
 | R09 | Desativar o mascote e continuar monitorando | Não mostrar os olhos. O saldo continua funcionando e a pausa ainda aparece ao zerar |
-| R10 | Tocar no mascote com voz disponível | Mostrar saldo e pronunciá-lo quando a fala estiver habilitada. Sem voz local, manter a resposta visual |
+| R10 | Tocar no mascote | Mostrar o saldo no balão. A fala só acontece se estiver ligada em Ajustes. Sem voz local, manter a resposta visual |
 | R11 | Importar duas vezes os mesmos intervalos de treino | Suspenso enquanto os exercícios estiverem fora da interface. Cada intervalo válido conta uma vez. Confirmar o crédito no saldo compartilhado |
 | R12 | Verificar o histórico do dia | Identificar a origem dos pontos e quais apps consumiram tempo, com unidades claras |
 | R13 | Tocar em Encontrar meus apps com um leitor, uma rede social e um mensageiro instalados | Leitor marcado em Rendem pontos, rede social em Gastam saldo e mensageiro fora da lista. Nada é salvo até confirmar |

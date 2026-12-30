@@ -10,7 +10,7 @@ bash dev.sh bundle
 
 O comando roda os testes e gera `build/Pisco.aab`, com o identificador `br.com.capi.tempo`. Ele confere a assinatura, a estrutura do pacote, o identificador e se o pacote não está marcado como depurável.
 
-- **Versão:** a Play recusa um código de versão já enviado. Para os envios seguintes, use `PISCO_VERSION_CODE=10 PISCO_VERSION_NAME=0.5.1 bash dev.sh bundle` ou atualize o manifesto e os documentos em conjunto.
+- **Versão:** a Play recusa um código de versão já enviado. Para os envios seguintes, use `PISCO_VERSION_CODE=11 PISCO_VERSION_NAME=0.5.2 bash dev.sh bundle` ou atualize o manifesto e os documentos em conjunto.
 - **Bundletool:** a versão 1.18.3 é baixada do repositório oficial para `~/.android/` e conferida por SHA-256. `PISCO_BUNDLETOOL` aponta para outra cópia.
 - **Sem Gradle:** o pacote é montado com `aapt2 link --proto-format`, `d8` e `bundletool build-bundle`.
 
@@ -33,12 +33,13 @@ O app distribuído pela Play é assinado com a chave da Play. Um Pisco instalado
 
 O identificador `br.com.capi.tempo` é definitivo desde a criação do app no Console.
 
-### Estado em 28/12/2026
+### Estado em 29/12/2026
 
 - App criado no Console com o nome Pisco e a proteção automática da Play ligada, que é o padrão.
 - Versão 8 (0.4.2) publicada no teste interno, depois da 6 (0.4.0) e da 7 (0.4.1). Ela traz o passeio guiado e a sugestão de apps restrita a pacotes conhecidos e jogos. 
-- Versão 9 (0.5.0) publicada no teste interno em 28/12. Ela traz o pacote fechado de 10 min, as regras de contexto do ganho, os audiolivros, o cartão em páginas, a comparação leitura × distração, os 12 níveis com cards e cores e a revelação do card. O Console só mostrou o aviso de arquivo de desofuscação ausente, igual aos envios anteriores. O próximo envio precisa de `PISCO_VERSION_CODE=10` ou maior.
-- Lista de testadores "Teste interno Pisco" com uma conta. Link de participação: `https://play.google.com/apps/internaltest/4701477911686812713`.
+- Versão 9 (0.5.0) publicada no teste interno em 28/12. Ela traz o pacote fechado de 10 min, as regras de contexto do ganho, os audiolivros, o cartão em páginas, a comparação leitura × distração, os 12 níveis com cards e cores e a revelação do card. O Console só mostrou o aviso de arquivo de desofuscação ausente, igual aos envios anteriores.
+- Versão 10 (0.5.1) publicada no teste interno em 29/12 às 22:40. Ela traz a escuta de audiolivro fora da tela, os olhos com cor e expressão diferentes para ganho, espera e gasto, e a fala do saldo desligada por padrão. O Console repetiu o aviso de arquivo de desofuscação ausente. O próximo envio precisa de `PISCO_VERSION_CODE=11` ou maior.
+- Lista de testadores "Teste interno Pisco" com duas contas, atualizada em 29/12/2026. Link de participação: `https://play.google.com/apps/internaltest/4701477911686812713`.
 - Declarações salvas: política de privacidade, anúncios, detalhes do login, ID de publicidade, apps governamentais, recursos financeiros e apps de saúde. Segurança dos dados está em rascunho e depende do público-alvo.
 - Declarações pendentes: classificação de conteúdo, público-alvo e conteúdo, termos de comerciante e permissões de serviço em primeiro plano.
 - Depois da primeira publicação, a página do app levou cerca de meia hora para existir na Play. Até lá o link de instalação respondia "item não encontrado".

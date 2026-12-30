@@ -46,7 +46,7 @@ O relato inicial foi de primeira instalação com a mensagem “App não instala
 | Consumo | Usar um app de gasto por 40 s e outro por 20 s | O mesmo saldo cai cerca de 1 min, com linhas separadas |
 | Tela apagada | Bloquear por 60 s, desbloquear e voltar ao leitor | Intervalo apagado sem crédito. Conferir se a medição volta |
 | Saldo zero | Com dados de teste e sem bônus, ajustar base para zero. Abrir app de gasto | Pausa visível. Atalho para leitor disponível. A pausa mostra quanto falta para fechar o pacote. Fechar 10 min no nível 1 libera 20 min |
-| Mascote | Habilitar olhos, tocar e arrastar. Testar em app neutro | Saldo aparece, fala depende da voz local. Em app neutro, os olhos somem |
+| Mascote | Habilitar olhos, tocar e arrastar. Testar em app neutro | Saldo aparece no balão. A fala fica desligada até ser ligada em Ajustes. Em app neutro, os olhos somem |
 | Interrupção | Pausar manualmente e usar apps de ambos os grupos | Nenhuma mudança de saldo durante a pausa |
 | Extras | Abrir conto, PDF com texto e treino de teste. Repetir o mesmo treino | Conferir crédito adicional, deduplicação e retorno ao painel |
 
